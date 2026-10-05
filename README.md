@@ -43,4 +43,4 @@ sentiment-app/
 | Rôle | Nom | Identifiant GitHub | Travail de la semaine 1 |
 | --- | --- | --- | --- |
 | Membre A | Lamzouri Ishak | @inazuma2004 | Initialisation du dépôt, configuration de l'environnement, fiches Cas 1 & Cas 2 |
-| Membre B | Amrani Ismail | @Amranix | Cadrage Cas 3, génération de requirements.lock, recette et validation des tests |
+| Membre B | Amrani Ismail | @Amaranix | Cadrage Cas 3, génération de requirements.lock, recette et validation des tests |

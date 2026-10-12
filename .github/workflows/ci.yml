@@ -1,12 +1,53 @@
 name: CI
-on: [push, pull_request]
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'compte-rendu*' ]
+  pull_request:
+    branches: [ main ]
+
 jobs:
-  tp1:
+  test-and-quality:
+    name: Verification complete (TP1 a TP3)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11" }
-      - run: python -m venv .venv && . .venv/bin/activate && pip install pandas scikit-learn pytest
-      - run: . .venv/bin/activate && pytest -q
+      - name: Recuperer le code (historique complet pour test_git_history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurer Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Installer les dependances
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install --upgrade pip
+          pip install pytest pandas scikit-learn joblib fastapi uvicorn pydantic httpx streamlit requests plotly
+
+      - name: Verifier l'environnement (check_setup.py)
+        run: |
+          . .venv/bin/activate
+          python scripts/check_setup.py
+
+      - name: Executer l'ensemble des 45 tests automatisés
+        run: |
+          . .venv/bin/activate
+          pytest -v
+
+      - name: Valider la conformite du contrat de metriques (metrics.json)
+        run: |
+          . .venv/bin/activate
+          python -c "
+          import json
+          with open('models/metrics.json') as f:
+              m = json.load(f)
+          print('Metriques actuelles :', m)
+          assert m['f1_macro'] >= m['seuil_f1'], f'F1 insuffisant : {m[\"f1_macro\"]} < {m[\"seuil_f1\"]}'
+          print('Validation MLOps reussie : seuil F1 respecte')
+          "

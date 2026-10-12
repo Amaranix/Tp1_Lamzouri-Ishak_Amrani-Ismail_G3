@@ -1,0 +1,5 @@
+# Bilan Semaine 2 : Analyse des erreurs du modèle
+
+1. **Quelles erreurs :** Lors de l'évaluation sur le jeu de démonstration, 7 erreurs apparaissent (sur 58 avis de test avec le modèle entraîné sur démo) et 18 erreurs apparaissent avec le modèle Allociné, toutes situées sur des avis mitigés comportant des retournements de situation (« X au début, mais finalement Y »).
+2. **Pourquoi ce mécanisme :** Le modèle repose sur une vectorisation TF-IDF en sac de mots (*Bag of Words*) qui est intrinsèquement dépourvue d'ordre syntaxique et temporel ; il se contente d'additionner les poids des termes positifs et négatifs sans percevoir la conjonction d'opposition qui donne la conclusion finale.
+3. **Ce qu'il faudrait pour corriger :** Pour dépasser cette limite, il faudrait utiliser des représentations sémantiques contextualisées via des modèles de Transformers (tels que *CamemBERT* ou *Sentence-Transformers*) capables d'appréhender les relations de dépendance, la négation et la structure discursive.

@@ -73,6 +73,8 @@ Les mesures obtenues sur notre environnement reflètent fidèlement les exécuti
 
 ### Matrices de confusion
 
+![Matrices de confusion Allociné et Démonstration](images/matrice_confusion.png)
+
 #### 1. Matrice sur le jeu Allociné (test de 4 000 avis) :
 ```text
                  Prédiction :
@@ -131,6 +133,8 @@ Pour résoudre ces confusions structurelles, il faudrait employer une architectu
 ## 5. L'interface et le seuil d'incertitude
 
 ### Implémentation du seuil d'incertitude
+
+![Interface visuelle Streamlit](images/interface_streamlit.png)
 
 Pour compenser les faiblesses du modèle linéaire sur les avis ambigus sans bloquer la chaîne de traitement, nous avons introduit un mécanisme de détection d'incertitude dans `ui/helpers.py` via la constante `SEUIL_INCERTITUDE = 0.60`.
 Lorsqu'un avis obtient une probabilité maximale prédite inférieure à ce seuil (c'est-à-dire que le modèle hésite avec une confiance comprise entre 50% et 60%), son statut passe automatiquement à **« à vérifier »** au lieu d'imposer un label binaire tranché.

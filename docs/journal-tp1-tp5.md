@@ -182,7 +182,7 @@ git add -A
 git status
 git commit -m "TP1 : environnement, structure et cadrage"
 git branch -M main
-git remote add origin https://github.com/<compte-A>/sentiment-app.git
+git remote add origin https://github.com/Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3.git
 git push -u origin main
 python -m pytest -q
 ```
@@ -207,7 +207,7 @@ pytest : 37 passed, 1 failed in 2.30s
 ### T4 · L'environnement du membre B (membre B)
 
 ```powershell
-git clone https://github.com/<compte-A>/sentiment-app.git sentiment-app
+git clone https://github.com/Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3.git sentiment-app
 cd sentiment-app
 py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -291,7 +291,7 @@ GitHub Actions : workflow vert
 
 ```powershell
 cd $env:TEMP
-git clone https://github.com/<compte-A>/sentiment-app.git verif
+git clone https://github.com/Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3.git verif
 cd verif
 py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1

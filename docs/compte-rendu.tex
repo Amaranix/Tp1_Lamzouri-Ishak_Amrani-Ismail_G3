@@ -136,6 +136,7 @@ L'interface interactive développée avec Streamlit intègre une détection d'am
     \item \textbf{Incompatibilité binaire sous Python 3.13 :} Échec de compilation de \texttt{pyarrow} avec l'erreur \texttt{No module named 'pkg\_resources'}. Résolu par assainissement de l'environnement virtuel avec \texttt{--system-site-packages} et packages précompilés.
     \item \textbf{Erreur sur \texttt{test\_virtualenv\_active} :} L'exécution de \texttt{pytest} hors du venv échouait. Résolu par l'invocation explicite de l'interpréteur virtuel \texttt{.\\.venv\\Scripts\\python.exe -m pytest}.
     \item \textbf{Interprétation des erreurs d'évaluation :} Constat initial de 18 erreurs au lieu de 7 lors de l'évaluation du modèle Allociné sur les démos. Résolu par la distinction méthodique des corpus lors de l'appel à \texttt{src/evaluate.py --allocine}.
+    \item \textbf{Échec de collecte Pytest sur \texttt{test\_limites.py} :} L'importation sans isolation de \texttt{hypothesis} bloquait la collecte demandée par le professeur (\texttt{python -m pytest --collect-only -q}). Résolu via \texttt{pytest.importorskip("hypothesis")}, assurant la découverte des 100 tests sans aucune erreur.
 \end{enumerate}
 
 \section{Ce que vous feriez autrement}

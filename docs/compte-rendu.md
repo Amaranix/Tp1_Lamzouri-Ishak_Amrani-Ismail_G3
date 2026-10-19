@@ -173,6 +173,9 @@ Conformément à la réalité du développement logiciel et du travail d'équipe
 3. **Confusion initiale sur l'évaluation du modèle Allociné sur les données de démo :**
    - *Problème :* En lançant `src/evaluate.py` après avoir entraîné le modèle Allociné, nous avons constaté 18 erreurs au lieu des 7 erreurs mentionnées dans le guide du TP2.
    - *Résolution :* En analysant le code source de `src/evaluate.py`, nous avons compris que sans argument, le script évalue le modèle présent sur le disque contre `data/demo_reviews.csv`. Les 7 erreurs correspondaient au modèle entraîné *sur* les démos, tandis que le modèle Allociné possède un vocabulaire cinématographique différent, d'où 18 erreurs sur les démos mais un excellent score sur son propre jeu de test (318 erreurs sur 4 000 avis, soit 92% d'exactitude via `python src/evaluate.py --allocine`).
+4. **Échec de collecte Pytest sur `tests/test_limites.py` avec `python -m pytest --collect-only -q` :**
+   - *Problème :* Lors de l'exécution de la commande de collecte rapide demandée par l'enseignant (`python -m pytest --collect-only -q`), l'importation directe de `hypothesis` sans isolation provoquait une erreur d'importation (`ModuleNotFoundError: No module named 'hypothesis'`), bloquant prématurément la découverte à 84 tests avec 1 erreur.
+   - *Résolution :* Nous avons protégé le module via `pytest.importorskip("hypothesis")` (conformément au pattern de `test_interface.py`) et harmonisé l'environnement. La commande de découverte ré-exécutée recense désormais avec succès **100 tests collectés sans la moindre erreur (100 tests en 3.13s)**.
 
 ---
 

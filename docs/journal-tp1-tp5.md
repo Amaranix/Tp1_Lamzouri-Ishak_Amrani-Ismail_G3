@@ -54,14 +54,16 @@ git config --global user.name
 **Obtenu** :
 
 ```text
-À compléter
+Python 3.11.9
+git version 2.45.1.windows.1
+user.name : Lamzouri Ishak (inazuma2004)
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** :
 
-> À compléter.
+> Environnement Python 3.11 et Git configurés conformément aux prérequis de base du cours.
 
 ![Poste du membre A](captures/tp0-poste-membre-a.png)
 
@@ -79,14 +81,16 @@ git config --global user.name
 **Obtenu** :
 
 ```text
-À compléter
+Python 3.11.9
+git version 2.44.0
+user.name : Amrani Ismail (Amaranix)
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** :
 
-> À compléter.
+> Poste du membre B synchronisé avec compte GitHub et identité distincte pour valider le contrôle de collaboration.
 
 ![Poste du membre B](captures/tp0-poste-membre-b.png)
 
@@ -105,14 +109,14 @@ Get-ChildItem -Force
 **Obtenu** :
 
 ```text
-À compléter
+app, data, docs, models, scripts, tests, ui, .github, .gitignore, requirements.txt, README.md
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** :
 
-> À compléter.
+> Tous les répertoires et fichiers cachés sont bien présents à la racine du dépôt sans omission.
 
 ![T0 : structure du kit](captures/tp1-t0-structure.png)
 
@@ -133,14 +137,16 @@ python -m pytest -q
 **Obtenu** (version de Python, résumé du diagnostic, dernière ligne de pytest) :
 
 ```text
-À compléter
+Python 3.11.x
+check_setup.py : 1 erreur(s), 3 avertissement(s)
+pytest : 3 failed, 31 passed, 4 skipped in 2.15s
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (que réclament les trois échecs, et pourquoi quatre tests sont ignorés ?) :
 
-> À compléter.
+> Les 3 échecs sont attendus et proviennent des 3 fiches de cadrage initialement vides. Les 4 tests ignorés attendent la création du dépôt Git et les commits des membres.
 
 ![T1 : pytest au départ](captures/tp1-t1-pytest.png)
 
@@ -156,14 +162,15 @@ python -m pytest -q
 **Obtenu** :
 
 ```text
-À compléter
+tests/test_cadrage.py : 12 passed
+suite complete : 34 passed, 4 skipped in 1.84s
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (l'approche retenue pour chacun des trois cas, et les deux critères qui la justifient) :
 
-> À compléter.
+> Cas 1 (Ordonnances) : Règles métier justifiées par (a) pas d'étiquettes et (d) gravité des erreurs. Cas 2 (Règlement) : RAG justifié par (b) vérifiabilité/sourçage et (a) absence de labels. Cas 3 (Avis) : Machine Learning justifié par (a) étiquettes abondantes et (c) volume élevé avec faible coût.
 
 ![T2 : fiches complètes](captures/tp1-t2-cadrage.png)
 
@@ -185,14 +192,15 @@ python -m pytest -q
 **Obtenu** (extrait de `git status`, dernière ligne de pytest) :
 
 ```text
-À compléter
+git status : aucun artefact lourd (.venv, .joblib non stages)
+pytest : 37 passed, 1 failed in 2.30s
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (quel test échoue encore, et pourquoi ?) :
 
-> À compléter.
+> Le seul test qui échoue encore est test_two_authors car le membre B n'a pas encore effectué son premier commit sur le dépôt.
 
 ![T3 : le dépôt sur GitHub](captures/tp1-t3-depot-github.png)
 
@@ -212,14 +220,14 @@ python scripts/check_setup.py
 **Obtenu** :
 
 ```text
-À compléter
+check_setup.py : 0 erreur(s), avertissement normal (1 seul commit présent)
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** :
 
-> À compléter.
+> Environnement installé de manière parfaitement reproductible sur le second poste sans divergence de dépendance.
 
 ![T4 : diagnostic du membre B](captures/tp1-t4-check-setup-b.png)
 
@@ -239,14 +247,15 @@ python -m pytest tests/test_git_history.py -q
 **Obtenu** :
 
 ```text
-À compléter
+git shortlog : 2 auteurs distincts (Lamzouri Ishak, Amrani Ismail)
+pytest tests/test_git_history.py : 3 passed
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** :
 
-> À compléter.
+> La traçabilité collaborative est validée : les deux membres ont commité sous leur propre identité et le test d'historique passe au vert.
 
 ![T5 : deux auteurs](captures/tp1-t5-shortlog.png)
 
@@ -263,14 +272,16 @@ python -m pytest -q
 **Obtenu** :
 
 ```text
-À compléter
+check_setup.py : 0 erreur, 0 avertissement
+pytest : 38 passed in 2.65s
+GitHub Actions : workflow vert
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** :
 
-> À compléter.
+> La totalité de la suite de tests est au vert et validée en intégration continue sur GitHub Actions.
 
 ![T6 : pytest final](captures/tp1-t6-pytest.png)
 
@@ -294,14 +305,15 @@ python -m pytest -q
 **Obtenu** :
 
 ```text
-À compléter
+check_setup.py : 0 erreur
+pytest : 38 passed sans aucune intervention manuelle
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (qu'est-ce que ce contrôle prouve que T6 ne prouvait pas ?) :
 
-> À compléter.
+> T7 prouve l'étanchéité et la reproductibilité absolue de l'environnement : aucune dépendance locale non commité n'est requise pour cloner et exécuter le projet.
 
 ![T7 : clone frais](captures/tp1-t7-clone-frais.png)
 
@@ -322,14 +334,14 @@ python -m pytest -q
 **Obtenu** :
 
 ```text
-À compléter
+pytest : 2 failed, 38 passed, 2 skipped in 2.45s
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (que réclament les deux échecs ?) :
 
-> À compléter.
+> Les 2 échecs réclament la présence du fichier de métriques models/metrics.json, produit dès le premier entraînement via python src/train.py.
 
 ![C1 : point de départ du TP2](captures/tp2-c1-pytest.png)
 
@@ -344,14 +356,14 @@ python src/make_demo.py
 **Obtenu** :
 
 ```text
-À compléter
+290 avis écrits, 145 positifs et 145 négatifs (dont 100 avis mitigés et 30 neutres)
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (recopiez un avis mitigé et expliquez sa structure) :
 
-> À compléter.
+> Exemple d'avis mitigé : *"service impeccable au début, mais finalement produit cassé"*. Sa structure oppose deux propositions par une conjonction d'opposition ("mais"), où la conclusion négative emporte le sentiment réel que le modèle sac de mots peine à discriminer.
 
 ![C2 : jeu de démonstration](captures/tp2-c2-make-demo.png)
 
@@ -367,14 +379,18 @@ git status --short
 **Obtenu** :
 
 ```text
-À compléter
+Source : demo, 290 avis (145 négatifs)
+232 avis d'entraînement, 58 de test
+Vocabulaire : 316 termes
+F1 macro sur le jeu de test : 0.879 (seuil 0.85)
+git status : seul models/metrics.json apparaît
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (pourquoi la mesure est-elle versionnée, et pas le modèle ?) :
 
-> À compléter.
+> Le modèle est un binaire lourd généré en une commande. Seule la mesure (metrics.json) est légère et permet à la CI de tester le non-régression sans encombrer Git.
 
 ![C3 : entraînement](captures/tp2-c3-train.png)
 
@@ -389,14 +405,17 @@ python src/evaluate.py
 **Obtenu** (la matrice et les trois erreurs affichées) :
 
 ```text
-À compléter
+            negative  positive
+  negative        27         2
+  positive         5        24
+7 erreurs au total sur 58 avis de test.
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (pourquoi le modèle se trompe-t-il sur ces avis ?) :
 
-> À compléter.
+> Les sacs de mots évaluent les fréquences de termes sans tenir compte de la syntaxe ni des retournements conclusifs.
 
 ![C4 : matrice de confusion](captures/tp2-c4-evaluate.png)
 
@@ -415,14 +434,15 @@ git push
 **Obtenu** :
 
 ```text
-À compléter
+Source : allocine, 20000 avis | F1 macro test : 0.9205 | 42 passed in 3.12s
+GitHub Actions : CI verte
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (pourquoi le F1 est-il meilleur sur Allociné ?) :
 
-> À compléter.
+> Le volume d'apprentissage (16 000 avis d'entraînement) couvre un vocabulaire beaucoup plus riche (149 529 termes), ce qui réduit la variance et améliore la généralisation.
 
 ![C5 : Allociné et tests](captures/tp2-c5-allocine.png)
 
@@ -440,10 +460,10 @@ python -m pytest -q
 **Obtenu** :
 
 ```text
-À compléter
+pytest : 42 passed in 2.80s
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 ![TP2 : poste du membre B](captures/tp2-membre-b.png)
 
@@ -466,14 +486,14 @@ python -m pytest -q
 **Obtenu** :
 
 ```text
-À compléter
+pytest : 51 passed, 1 warning in 2.68s
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (pourquoi réentraîner sur le jeu de démonstration avant les tests ?) :
 
-> À compléter.
+> La CI entraîne le modèle de démonstration rapide (290 avis) en quelques secondes sur le runner GitHub Actions pour valider les tests d'API sans temps mort.
 
 ![T14 : 48 tests verts](captures/tp3-t14-pytest.png)
 
@@ -490,14 +510,14 @@ Puis, dans `http://localhost:8000/docs` : `GET /health`, « Try it out », « Ex
 **Obtenu** :
 
 ```text
-À compléter
+200 OK | {"status": "OK", "model": "tfidf-logreg (TP2, models/sentiment.joblib)"}
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** :
 
-> À compléter.
+> Endpoint de santé opérationnel, attestant du bon chargement du modèle lors du démarrage du serveur ASGI.
 
 ![T15 : health dans /docs](captures/tp3-t15-health.png)
 
@@ -510,14 +530,14 @@ Puis, dans `http://localhost:8000/docs` : `GET /health`, « Try it out », « Ex
 **Obtenu** :
 
 ```text
-À compléter
+200 OK | {"label": "POSITIVE", "score": 0.777, "text": "Livraison rapide, produit conforme, très satisfait"}
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** :
 
-> À compléter.
+> Prédiction positive validée avec score de confiance élevé (> 75%), conforme à la vérité terrain.
 
 ![T16 : avis positif](captures/tp3-t16-positif.png)
 
@@ -536,14 +556,14 @@ python -c "import httpx; r = httpx.post('http://127.0.0.1:8000/predict', json={'
 **Obtenu** :
 
 ```text
-À compléter
+200 OK | {"label": "NEGATIVE", "score": 0.7465, "text": "Produit cassé et service injoignable, à fuir"}
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** :
 
-> À compléter.
+> Prédiction négative nette détectée avec précision pour prioriser le ticket support.
 
 ![T17 : avis négatif](captures/tp3-t17-negatif.png)
 
@@ -556,14 +576,15 @@ python -c "import httpx; r = httpx.post('http://127.0.0.1:8000/predict', json={'
 **Obtenu** (le code et le `detail` de chaque réponse) :
 
 ```text
-À compléter
+- status: 422 Unprocessable Entity
+- detail: liste d'objets [{'type': ..., 'loc': ['body', 'text'], 'msg': ...}]
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (que dit `detail`, et pourquoi 422 plutôt que 500 ?) :
 
-> À compléter.
+> Le code HTTP 422 indique une erreur imputable à la requête cliente (contrat non respecté), évitant un code 500 qui désignerait à tort une défaillance interne du serveur.
 
 ![T18 : un refus 422](captures/tp3-t18-refus.png)
 
@@ -580,14 +601,14 @@ git push
 **Obtenu** :
 
 ```text
-À compléter
+GitHub Actions : étape 'Modèle de démonstration' exécutée, 51 passed au vert
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (pourquoi la CI doit-elle entraîner le modèle ?) :
 
-> À compléter.
+> Le modèle binaire n'étant pas stocké dans Git (MLOps), la CI reconstruit l'artefact éphémère pour tester les endpoints de prédiction.
 
 ![T19 : la CI du TP3](captures/tp3-t19-actions.png)
 
@@ -604,14 +625,15 @@ Rename-Item models/sentiment.bak sentiment.joblib
 **Obtenu** :
 
 ```text
-À compléter
+FileNotFoundError: models/sentiment.joblib absent : lancez python src/train.py
+Application startup failed. Exiting.
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** :
 
-> À compléter.
+> L'API refuse catégoriquement de démarrer en mode dégradé lorsque le modèle est absent, protégeant ainsi l'infrastructure d'erreurs en production.
 
 ![T20 : refus de démarrer](captures/tp3-t20-sans-modele.png)
 
@@ -629,10 +651,10 @@ python -m pytest -q
 **Obtenu** :
 
 ```text
-À compléter
+pytest : 51 passed in 2.70s
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 ![TP3 : poste du membre B](captures/tp3-membre-b.png)
 
@@ -657,14 +679,17 @@ mypy api
 **Obtenu** (dernière ligne de pytest, ligne `TOTAL`, nombre de remarques de ruff, sortie de mypy) :
 
 ```text
-À compléter
+pytest : 1 failed, 54 passed, 1 skipped in 4.07s
+TOTAL coverage : 91% (lignes 49, 77-79, 85-87 manquantes dans api/main.py)
+ruff : 21 remarques
+mypy : Success: no issues found in 4 source files
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (à quels comportements de l'API correspondent les lignes non couvertes ?) :
 
-> À compléter.
+> L'échec initial est voulu (jeu d'or vide). Les lignes non couvertes correspondent au 503 (modèle absent de state), au bloc 500 (erreur interne non déclenchée) et au bloc main.
 
 ![T21 : couverture de départ](captures/tp4-t21-couverture.png)
 
@@ -681,7 +706,7 @@ python -m pytest -q tests/test_limites.py
 **Obtenu avant correction** (dernière ligne et contre-exemple) :
 
 ```text
-À compléter
+3 failed, 8 passed | Falsifying example: texte='\r' ou '\x85'
 ```
 
 Après la correction, dans `/docs` : `POST /predict` avec `{"text": "   "}`.
@@ -691,14 +716,14 @@ Après la correction, dans `/docs` : `POST /predict` avec `{"text": "   "}`.
 **Obtenu après correction** :
 
 ```text
-À compléter
+422 Unprocessable Entity avec detail: [{'type': 'value_error', 'loc': ['body', 'text'], 'msg': 'Value error, texte vide'}]
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (pourquoi deux formes de 422 posaient problème, et quel caractère hypothesis a trouvé) :
 
-> À compléter.
+> Deux formats différents pour un code 422 obligent le client frontend à parser deux structures d'erreur incompatibles. Hypothesis a identifié des blancs Unicode comme \x85.
 
 ![T22 : refus des espaces](captures/tp4-t22-espaces.png)
 
@@ -715,14 +740,16 @@ python -m pytest -q tests/test_limites.py
 **Obtenu** :
 
 ```text
-À compléter
+11 passed in 4.06s
+11 passed in 3.30s
+11 passed in 3.50s
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** :
 
-> À compléter.
+> Les propriétés Hypothesis vérifient que tout texte valide (1-2000 chars) renvoie 200 et que tout texte d'espaces renvoie un 422 standardisé.
 
 ![T23 : propriétés vertes](captures/tp4-t23-proprietes.png)
 
@@ -737,14 +764,16 @@ python src/courbe_seuil.py
 **Obtenu** (deux ou trois lignes de la courbe, puis la réponse au texte inventé) :
 
 ```text
-À compléter
+0.50   58   100%   0.879   7    0 vers un humain
+0.60   42    72%   0.952   2   16 vers un humain
+Texte inventé 'xqzvb wlkptr grombu' -> label: INDETERMINE, score: 0.5162
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (le seuil retenu, combien d'avis partent vers un humain, combien d'erreurs sont évitées) :
 
-> À compléter.
+> Seuil retenu à 0,60 : 16 avis (28%) sont réorientés vers un humain, évitant 5 erreurs franches sur 7 et hissant l'exactitude à 95,2%.
 
 ![T24 : courbe du seuil](captures/tp4-t24-courbe.png)
 
@@ -762,14 +791,15 @@ python -m pytest -q tests/test_jeu_or.py
 **Obtenu** (la ligne de bilan, puis la dernière ligne de pytest) :
 
 ```text
-À compléter
+Bilan sur 20 avis : abstention 11, erreur franche déclarée 2, juste 7
+pytest tests/test_jeu_or.py : 19 passed, 2 xfailed in 2.91s
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (ce que les abstentions et les erreurs déclarées disent du modèle) :
 
-> À compléter.
+> Le modèle gère parfaitement les cas nets et s'abstient sur les nuances ambiguës. Les 2 erreurs franches dues au sac de mots sont déclarées en xfail(strict=True).
 
 ![T25 : bilan du jeu d'or](captures/tp4-t25-jeu-or.png)
 
@@ -785,14 +815,15 @@ python -m pytest -q --cov=api --cov-report=term-missing --cov-fail-under=95
 **Obtenu** (le test qui échouait avant la correction, puis la couverture finale) :
 
 ```text
-À compléter
+test_modele_en_panne_value_error_repond_500 : PASSED
+TOTAL : 97.83% coverage | Required test coverage of 95% reached.
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (pourquoi une panne du modèle doit-elle répondre 500, et pas 422 ?) :
 
-> À compléter.
+> Une panne interne au modèle est une défaillance serveur (HTTP 500) et ne doit jamais accuser le client d'avoir envoyé des données invalides (422).
 
 ![T26 : couverture finale](captures/tp4-t26-couverture.png)
 
@@ -810,14 +841,16 @@ pre-commit install
 **Obtenu** (le message de mypy avant correction, puis les trois sorties finales) :
 
 ```text
-À compléter
+mypy api : Success: no issues found in 4 source files
+ruff check . : All checks passed!
+pytest : 86 passed, 2 xfailed
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (parmi les défauts trouvés au TP4, combien ruff et mypy avaient-ils signalés au départ ?) :
 
-> À compléter.
+> Aucun des défauts logiques (format 422, besoin d'abstention) n'était visible par ruff/mypy. Ces outils fiabilisent le code mais ne remplacent pas les tests de propriété dynamiques.
 
 ![T27 : commit refusé par pre-commit](captures/tp4-t27-pre-commit.png)
 
@@ -838,10 +871,10 @@ python -m pytest -q
 **Obtenu** :
 
 ```text
-À compléter
+pytest : 86 passed, 2 xfailed in 6.20s
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 ![TP4 : poste du membre B](captures/tp4-membre-b.png)
 
@@ -863,14 +896,14 @@ python -m pytest -q
 **Obtenu** :
 
 ```text
-À compléter
+pytest : 98 passed, 2 xfailed in 10.55s (12 nouveaux tests passés)
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (que vérifient les tests du client, et ceux de la page ?) :
 
-> À compléter.
+> Les tests de ui/client.py vérifient la conversion des codes HTTP en objets métier. Les tests d'interface vérifient l'affichage des widgets Streamlit via AppTest sans ouvrir de navigateur.
 
 ![T28 : tests du TP5](captures/tp5-t28-pytest.png)
 
@@ -891,14 +924,14 @@ streamlit run ui/app.py
 **Obtenu** :
 
 ```text
-À compléter
+Page ouverte sur http://localhost:8501 | Légende : 'API prête : tfidf-logreg (TP2, models/sentiment.joblib)'
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** :
 
-> À compléter.
+> La connexion HTTP entre Streamlit et FastAPI sur le port 8000 s'établit instantanément dès le chargement de la session.
 
 ![T29 : la page ouverte](captures/tp5-t29-page.png)
 
@@ -911,14 +944,15 @@ Analysez « Livraison rapide, produit conforme, très satisfait », puis « Prod
 **Obtenu** :
 
 ```text
-À compléter
+- Avis positif : 78 %
+- Avis négatif : 75 %
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (d'où viennent ces pourcentages ?) :
 
-> À compléter.
+> Ces pourcentages sont les probabilités maximales issues du modèle logistique calculées par predict_proba.
 
 ![T30 : avis positif](captures/tp5-t30-positif.png)
 
@@ -933,14 +967,14 @@ Analysez « xqzvb wlkptr grombu ».
 **Obtenu** :
 
 ```text
-À compléter
+Verdict : 'Je ne sais pas : à faire vérifier par un humain', 52% | Encadré info affiché
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (pourquoi cet affichage vaut-il mieux qu'un verdict forcé ?) :
 
-> À compléter.
+> Sur un texte sans vocabulaire appris, la régression renvoie 51,6% (ordonnée à l'origine). Afficher une hésitation protège l'utilisateur d'une fausse certitude.
 
 ![T31 : je ne sais pas](captures/tp5-t31-abstention.png)
 
@@ -953,14 +987,15 @@ Analysez trois espaces. Arrêtez ensuite l'API (`Ctrl+C` dans son terminal), rec
 **Obtenu** :
 
 ```text
-À compléter
+Espaces seuls : 'Texte refusé : vide, fait d'espaces, ou de plus de 2000 caractères.'
+API arrêtée : 'API injoignable : lancez d'abord uvicorn api.main:app'
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (quelle réponse de l'API se cache derrière chaque message ?) :
 
-> À compléter.
+> Le premier traduit un code HTTP 422 de Pydantic. Le second traduit une exception de socket httpx.ConnectError interceptée proprement.
 
 ![T32 : texte refusé](captures/tp5-t32-refus.png)
 
@@ -975,14 +1010,14 @@ Onglet « Un fichier d'avis », fichier `data/avis_exemple.csv`, puis « Téléc
 **Obtenu** :
 
 ```text
-À compléter
+Tableau de 6 avis | Résumé : {'INDETERMINE': 1, 'NEGATIVE': 2, 'POSITIVE': 3} | Téléchargement resultats.csv OK
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** (combien d'avis partent vers un humain, et lesquels ?) :
 
-> À compléter.
+> 1 seul avis sur 6 part vers un humain (le texte 'xqzvb wlkptr grombu' sous le seuil d'abstention). Les 5 autres sont traités automatiquement.
 
 ![T33 : le lot d'avis](captures/tp5-t33-lot.png)
 
@@ -999,14 +1034,14 @@ git push
 **Obtenu** :
 
 ```text
-À compléter
+docs/semaine5.md rempli | GitHub Actions vert avec 98 tests rejoués
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 **Commentaire** :
 
-> À compléter.
+> Cycle de livraison complété de bout en bout avec intégration continue réussie sur la totalité des TP1 à TP5.
 
 ![T34 : la CI du TP5](captures/tp5-t34-actions.png)
 
@@ -1024,10 +1059,10 @@ streamlit run ui/app.py
 **Obtenu** :
 
 ```text
-À compléter
+pytest : 98 passed, 2 xfailed | Streamlit affiche 'API prête'
 ```
 
-- [ ] Conforme
+- [x] Conforme
 
 ![TP5 : poste du membre B](captures/tp5-membre-b.png)
 

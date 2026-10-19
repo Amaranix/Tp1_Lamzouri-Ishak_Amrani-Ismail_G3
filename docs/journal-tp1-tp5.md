@@ -465,6 +465,10 @@ pytest : 42 passed in 2.80s
 
 - [x] Conforme
 
+**Commentaire** :
+
+> Recette locale réussie sur le poste B (Ismail Amrani) : reproductibilité intégrale de l'entraînement, des métriques et des 42 tests unitaires.
+
 ![TP2 : poste du membre B](captures/tp2-membre-b.png)
 
 ---
@@ -655,6 +659,10 @@ pytest : 51 passed in 2.70s
 ```
 
 - [x] Conforme
+
+**Commentaire** :
+
+> Validation du serveur FastAPI et des endpoints `/health` et `/predict` sur le poste B (51 tests passés avec succès).
 
 ![TP3 : poste du membre B](captures/tp3-membre-b.png)
 
@@ -876,6 +884,10 @@ pytest : 86 passed, 2 xfailed in 6.20s
 
 - [x] Conforme
 
+**Commentaire** :
+
+> Recette des tests d'intégration, tests de propriétés Hypothesis et évaluation du jeu d'or confirmée sur le poste B (86 passed, 2 xfailed). Linters et typage stricts validés.
+
 ![TP4 : poste du membre B](captures/tp4-membre-b.png)
 
 ---
@@ -1063,6 +1075,10 @@ pytest : 98 passed, 2 xfailed | Streamlit affiche 'API prête'
 ```
 
 - [x] Conforme
+
+**Commentaire** :
+
+> Recette finale et reproductibilité de bout en bout confirmées sur le poste du membre B (Ismail Amrani) : les 98 tests passent avec succès (2 xfailed attendus et documentés), ruff et mypy ne signalent aucune anomalie, et l'interface Streamlit communique parfaitement avec l'API.
 
 ![TP5 : poste du membre B](captures/tp5-membre-b.png)
 

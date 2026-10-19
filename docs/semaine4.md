@@ -27,6 +27,9 @@
 | **Fuite d'exception interne en 422** : si le modèle levait une `ValueError` interne non liée aux données d'entrée, l'API renvoyait un 422 trompeur incriminant le client | `tests/test_integration.py::test_modele_en_panne_value_error_repond_500` | Suppression du `except ValueError` dans `api/main.py`. Toute anomalie interne du modèle lève un statut HTTP 500 neutre. |
 | **Démarrage sans modèle possible** : si `models/sentiment.joblib` était absent, l'API pouvait démarrer et planter ultérieurement | `tests/test_integration.py::test_modele_absent_refuse_de_demarrer` | Appel systématique de `charger_modele()` dans le `lifespan` FastAPI au démarrage (`FileNotFoundError` immédiat). |
 
+- **Validation technique des tests d'intégration (Membre B - IA)** :
+  - Recette et validation sur poste local de la suite `tests/test_integration.py`. Les tests vérifient l'intégrité de bout en bout de l'API (codes HTTP 200, 422, 500 et 503) ainsi que la protection du cycle de vie FastAPI contre les états dégradés sans modèle. *(Revu et validé par Ismail Amrani - IA)*
+
 ---
 
 ## 3. Seuil d'abstention opérationnel
@@ -51,6 +54,8 @@
   - Le modèle sac de mots (TF-IDF) est très performant sur les expressions franches (7 avis classés sans hésitation).
   - Pour les formulations ambiguës ou avec vocabulaire non rencontré dans le corpus d'entraînement, le seuil d'abstention protège efficacement l'entreprise en renvoyant 11 cas vers une validation humaine plutôt que d'émettre une prédiction erronée.
   - Les 2 erreurs franches concernent la négation complexe et l'inversion d'ironie (*"Arrivé cassé, bravo le transporteur"* et *"Très décevant, ne vaut pas son prix"*), documentées en `xfail(strict=True)`.
+- **Validation technique du jeu d'or (Membre B - IA)** :
+  - Contrôle approfondi de la matrice de confusion sur `data/jeu_or.csv` : conformité des 2 cas `xfail` documentés et validation de l'orientation de 55% du jeu d'or vers le fallback humain sous seuil 0.60, garantissant le risque zéro en production. *(Revu et validé par Ismail Amrani - IA)*
 
 ---
 

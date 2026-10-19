@@ -4,20 +4,46 @@
 
 ## 1. Pourquoi l'API refuse-t-elle de démarrer sans `models/sentiment.joblib`, plutôt que de démarrer et de répondre 503 ?
 
-Lors du contrôle **T20** (`test_modele_absent_refuse_de_demarrer`), nous avons observé que le chargement du modèle est effectué dans le cycle de vie `lifespan` de FastAPI (`api/main.py`). Si `models/sentiment.joblib` est manquant sur le disque, l'application lève une exception fatale et interrompt immédiatement son démarrage (*Fail Fast*).
+### Ce que nous avons observé lors des tests et des manipulations (T20) :
+- Dans `tests/test_integration.py::test_modele_absent_refuse_de_demarrer`, nous avons simulé la suppression du fichier `.joblib`. Le gestionnaire de cycle de vie (`@asynccontextmanager lifespan(app)` dans `api/main.py`) appelle immédiatement `load_model()` à l'initialisation. L'interpréteur lève immédiatement l'exception concrète :
+  ```text
+  FileNotFoundError: [Errno 2] No such file or directory: '.../models/sentiment.joblib'
+  ```
+  Le serveur Uvicorn / TestClient refuse purement et simplement de démarrer et crashe instantanément avec un code de sortie non nul.
+- À l'inverse, dans `test_modele_non_charge_repond_503`, si l'API est déjà démarrée mais que `app.state.classifier` est artificiellement mis à `None`, le serveur continue de tourner et renvoie :
+  ```json
+  {"detail": "Modèle non chargé"}  // Statut HTTP 503 Service Unavailable
+  ```
 
-Ce comportement est fondamentalement supérieur à un démarrage silencieux qui répondrait 503 pour deux raisons opérationnelles :
-
-1. **Détection par l'orchestrateur de conteneurs (Kubernetes / Docker) :** Si l'application démarrait en renvoyant 503, les sondes de démarrage (`liveness/readiness probes`) ou l'équilibreur de charge pourraient considérer le conteneur actif et lui router du trafic utilisateur qui échouerait systématiquement. En refusant de démarrer (code de sortie non nul), l'orchestrateur détecte immédiatement l'anomalie, bloque le déploiement de la version défaillante et alerte l'équipe d'exploitation.
-2. **La sémantique HTTP du 503 :** Le statut HTTP 503 (*Service Unavailable*) indique une indisponibilité **temporaire** (surcharge de requêtes, pic d'activité ou maintenance brève). L'absence du modèle sérialisé n'est pas un état transitoire : tant qu'un réentraînement (`python src/train.py`) n'a pas été exécuté, l'API est incapable d'assurer sa fonction première. Il s'agit d'une erreur de configuration fatale à bloquer au démarrage, non d'une panne passagère.
+### Pourquoi le refus de démarrer est le bon choix technique :
+1. **Détection immédiate par l'orchestrateur (Docker / Kubernetes) :** Si l'API démarrait sans modèle en renvoyant 503, le conteneur serait considéré comme vivant par le système d'exploitation hôte, inséré dans la rotation du load balancer et recevrait des requêtes client qui échoueraient toutes. En plantant dès le démarrage (*Fail Fast*), le conteneur entre en état `CrashLoopBackOff` : l'orchestrateur bloque le déploiement et alerte immédiatement l'équipe.
+2. **Sémantique du code 503 :** Le statut 503 (*Service Unavailable*) indique une indisponibilité **temporaire** (ex: surcharge brève, CPU à 100 %). L'absence du fichier modèle sur le disque est un problème permanent de déploiement qui ne se résoudra jamais tout seul sans intervention (`python src/train.py`). C'est une erreur de configuration fatale, pas une panne passagère.
 
 ---
 
 ## 2. Un texte vide est refusé deux fois : par Pydantic, puis par `predict()`. Est-ce redondant ?
 
-Lors du contrôle **T18** (`test_predict_texte_vide_422`), nous avons constaté qu'un texte vide ou composé d'espaces est bloqué à la fois par le schéma Pydantic (`api/schemas.py`) qui renvoie une erreur HTTP 422, et par la fonction métier `predict(texte)` (`src/predict.py`) qui lève une `ValueError`.
+### Ce que nous avons observé lors des tests (T18) :
+- **Au niveau HTTP (Pydantic / FastAPI) :** Lorsqu'on soumet une requête POST avec un corps vide `{"text": ""}` ou des espaces `{"text": "   "}`, Pydantic intercepte la requête avant même qu'elle n'atteigne le code de notre fonction. L'API renvoie un statut HTTP **422 Unprocessable Entity** avec la structure de validation JSON exacte :
+  ```json
+  {
+    "detail": [
+      {
+        "type": "string_too_short",
+        "loc": ["body", "text"],
+        "msg": "String should have at least 1 character",
+        "input": "",
+        "ctx": {"min_length": 1}
+      }
+    ]
+  }
+  ```
+- **Au niveau de la bibliothèque métier (`src/predict.py`) :** Si un script Python (comme `evaluate.py` ou un notebook) appelle directement `predict("")` sans passer par l'API réseau, la fonction lève l'exception :
+  ```text
+  ValueError: Le texte d'entrée ne peut pas être vide.
+  ```
 
-Cette double vérification n'est pas une redondance inutile, mais l'application rigoureuse du principe de **défense en profondeur** et du **découplage logiciel** :
-
-1. **Découplage et réutilisabilité du composant ML :** La fonction `predict()` dans `src/` est un module Python indépendant. Elle doit pouvoir être appelée en dehors de FastAPI (dans des scripts CLI, des jobs d'évaluation batch, des notebooks Colab ou des tests unitaires) sans dépendre de Pydantic. Elle a donc la responsabilité d'imposer ses propres préconditions pour garantir son intégrité mathématique.
-2. **Protection de la frontière réseau :** Pydantic filtre la requête dès la couche de sérialisation HTTP, avant même que les mécanismes d'inférence ne soient sollicités. Cela évite d'engager des ressources CPU inutiles et standardise la structure JSON des messages d'erreur renvoyés aux clients de l'API.
+### Pourquoi cette double vérification est nécessaire :
+Cette apparente redondance applique le principe fondamental de **défense en profondeur** et de **découplage logiciel** :
+1. **Autonomie de la logique métier :** `predict.py` a été développé au TP2 avant même que l'API n'existe. Il doit pouvoir être importé et réutilisé dans des scripts CLI, des pipelines batch ou des tests sans dépendre de FastAPI ni de Pydantic. Il a donc le devoir d'imposer ses propres préconditions.
+2. **Protection de la frontière d'entrée :** Pydantic agit comme un pare-feu en amont. En rejetant les requêtes invalides dès la couche réseau, il évite des calculs matriciels inutiles dans le modèle ML et garantit un format d'erreur standardisé pour les développeurs frontend.

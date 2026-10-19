@@ -1,20 +1,20 @@
-# sentiment-app : Plateforme d'Analyse de Sentiment (TP1 · TP2 · TP3)
+# sentiment-app : Plateforme d'Analyse de Sentiment (TP1 à TP5)
 
 Application fil rouge du cours *Développement et déploiement d'applications intelligentes*.  
-Ce dépôt retrace l'ensemble des travaux réalisés de la semaine 1 à la semaine 3, du cadrage métier et de l'architecture logicielle, jusqu'au modèle de Machine Learning et son interface de déploiement interactive Streamlit.
+Ce dépôt retrace l'ensemble des travaux réalisés de la semaine 1 à la semaine 5, du cadrage métier et de l'architecture logicielle, jusqu'au modèle de Machine Learning, son exposition par API REST FastAPI et son interface de déploiement interactive Streamlit.
 
 ---
 
 ## 👥 Membres du binôme & Traçabilité des rôles
 
-| Rôle | Nom & Prénom | Identifiant GitHub | Responsabilités & Réalisations (Semaines 1 à 3) |
+| Rôle | Nom & Prénom | Identifiant GitHub | Responsabilités & Réalisations (TP1 à TP5) |
 | :--- | :--- | :--- | :--- |
-| **Membre A** | **Lamzouri Ishak** | [@inazuma2004](https://github.com/inazuma2004) | • Initialisation du dépôt Git & configuration de l'environnement virtuel (.venv)<br>• Cadrage métier : Cas 1 (Ordonnances - Règles métier) & Cas 2 (Règlement - RAG)<br>• Intégration du Kit TP2 (`train.py`, `evaluate.py`, `predict.py`)<br>• Entraînement du modèle de production sur Allociné (20 000 avis, $F_1 = 0,9205$)<br>• Analyse des erreurs sur les avis mitigés (`docs/semaine2.md`) |
-| **Membre B** | **Amrani Ismail** | [@Amaranix](https://github.com/Amaranix) | • Cadrage métier : Cas 3 (Priorisation des avis négatifs - Machine Learning)<br>• Génération des dépendances et recette des tests d'intégration<br>• Intégration du Kit TP3 Streamlit (`ui/app.py`, `ui/helpers.py`, `tests/test_ui.py`)<br>• Analyse et calibrage du seuil d'incertitude opérationnel (`docs/semaine3.md`)<br>• Validation de l'ensemble des 45 tests automatisés et co-rédaction du compte rendu |
+| **Membre A** | **Lamzouri Ishak** | [@inazuma2004](https://github.com/inazuma2004) | • Initialisation du dépôt Git & configuration de l'environnement virtuel (.venv)<br>• Cadrage métier : Cas 1 (Ordonnances - Règles métier) & Cas 2 (Règlement - RAG)<br>• Intégration du Kit TP2 (`train.py`, `evaluate.py`, `predict.py`)<br>• Entraînement du modèle de production sur Allociné (20 000 avis, $F_1 = 0,9205$)<br>• Exposition API FastAPI TP3 (`api/main.py`, `api/model.py`, routes `/health` et `/predict`)<br>• Écriture des tests aux limites TP4 (`test_limites.py`) et calibration du seuil d'abstention<br>• Intégration de l'interface Streamlit découplée TP5 (`ui/app.py`, `ui/client.py`) |
+| **Membre B** | **Amrani Ismail** | [@Amaranix](https://github.com/Amaranix) | • Cadrage métier : Cas 3 (Priorisation des avis négatifs - Machine Learning)<br>• Génération des dépendances, recettes et tests d'intégration<br>• Recette fonctionnelle de l'API FastAPI (contrôles T15 à T20, gestion des refus 422)<br>• Implémentation des tests d'intégration TP4 (`test_integration.py`) et audit qualité `ruff`/`mypy`<br>• Rédaction du jeu d'or (`data/jeu_or.csv`) et analyse d'erreurs<br>• Validation du traitement de lot CSV TP5 (`data/avis_exemple.csv`) et validation des 98 tests |
 
 ---
 
-## 🚀 Parcours Chronologique du Projet (Semaines 1, 2 et 3)
+## 🚀 Parcours Chronologique du Projet (Semaines 1 à 5)
 
 ### 📌 Semaine 1 : Cadrage Métier & Hygiène Logicielle (TP1)
 - **Objectif :** Choisir l'approche technique adaptée pour 3 besoins métier et construire un dépôt reproductible.
@@ -30,77 +30,93 @@ Ce dépôt retrace l'ensemble des travaux réalisés de la semaine 1 à la semai
   - `models/metrics.json` est **versionné dans Git** (contrat de performance léger audité par la CI).
   - `models/sentiment.joblib` n'est **jamais versionné** (artefact binaire lourd exclu par le `.gitignore`, régénérable par commande).
 - **Livrables :**
-  - Modèle entraîné sur 20 000 avis Allociné : **$F_1$ Macro = 0,9205** (seuil exigé : 0,85), **Exactitude = 92,05%**, **Rappel négatif = 91,13%**.
+  - Modèle entraîné sur 20 000 avis Allociné : **$F_1$ Macro = 0,9205** (seuil exigé : 0,85).
   - Bilan d'analyse des erreurs sur les avis mitigés : [docs/semaine2.md](docs/semaine2.md).
   - 42 tests validés.
 
-### 📌 Semaine 3 : Interface Interactive Streamlit & Gestion de l'Incertitude (TP3)
-- **Objectif :** Déployer une interface accessible aux équipes relation client sans réécrire la logique d'inférence.
+### 📌 Semaine 3 : Exposition du Modèle par une API REST FastAPI (TP3)
+- **Objectif :** Exposer les capacités d'inférence du modèle derrière un service web standardisé.
 - **Fonctionnalités :**
-  - **Gestion de l'incertitude :** Implémentation du seuil à 60 % (`SEUIL_INCERTITUDE = 0.60`). Tout avis ambigu (score < 60%) est automatiquement marqué **« à vérifier »** pour arbitrage humain.
-  - **4 onglets complets dans l'interface :** Données, Performance & Matrice de confusion, Prédiction unitaire/lot, et Cadrage.
+  - Endpoints REST : `GET /health` (état du service et modèle servi) et `POST /predict` (inférence avec probabilités).
+  - Contrats Pydantic v2 stricts : rejet immédiat des requêtes invalides en code HTTP 422.
+  - L'API charge le modèle une seule fois au démarrage (`lifespan`) et refuse de démarrer s'il manque.
 - **Livrables :**
-  - Application Streamlit [ui/app.py](ui/app.py) et module testable [ui/helpers.py](ui/helpers.py).
-  - Bilan du seuil d'incertitude : [docs/semaine3.md](docs/semaine3.md).
-  - Suite de tests complète validée : **45 passed**.
+  - Code de l'API dans `api/` (`main.py`, `schemas.py`, `model.py`).
+  - Suite de tests d'API automatisés (`tests/test_api.py`) : **51 tests passés**.
+  - Bilan d'analyse d'API : [docs/semaine3.md](docs/semaine3.md).
+
+### 📌 Semaine 4 : Tests Approfondis, Abstention & Qualité MLOps (TP4)
+- **Objectif :** Identifier les angles morts du contrat d'entrée, introduire l'abstention et automatiser les garde-fous.
+- **Réalisations :**
+  - **Tests aux limites et de propriété (Hypothesis)** : validation des frontières (textes d'espaces, unicodes exotiques `\x85`).
+  - **Mécanisme d'abstention opérationnel (`INDETERMINE`)** : seuil de confiance calibré à 60 % (`SEUIL_ABSTENTION = 0.60`).
+  - **Jeu d'or annoté à la main** : 20 avis réels dans `data/jeu_or.csv` avec déclaration formelle des erreurs en `xfail(strict=True)`.
+  - **Qualité statique & Couverture** : code vérifié par `ruff` et `mypy`, couverture de tests de l'API portée à **97,8 %**.
+- **Livrables :**
+  - Fichiers `tests/test_limites.py`, `tests/test_integration.py`, `tests/test_jeu_or.py`.
+  - Bilan complet de qualité : [docs/semaine4.md](docs/semaine4.md).
+
+### 📌 Semaine 5 : Interface Interactive Streamlit Découplée (TP5)
+- **Objectif :** Rendre l'application accessible aux équipes métier via une interface web consommant exclusivement l'API.
+- **Règles d'architecture respectées :**
+  - L'interface n'importe **jamais** `sentiment.joblib` ni `predict()`. Elle délègue tout à `ui/client.py` par requêtes HTTP.
+  - Gestion claire de l'abstention (« Je ne sais pas : à faire vérifier par un humain ») et des pannes de réseau.
+  - Onglet d'analyse unitaire et onglet d'analyse par lot CSV avec téléchargement des résultats.
+- **Livrables :**
+  - Interface Streamlit dans `ui/` (`app.py`, `client.py`).
+  - Tests unitaires et d'interface (`tests/test_client.py`, `tests/test_interface.py`).
+  - Bilan d'interface : [docs/semaine5.md](docs/semaine5.md).
+  - Suite de tests globale validée : **98 tests passés, 2 xfailed**.
 
 ---
 
-## 📄 Les Comptes Rendus Officiels
+## 📄 Les Documents Officiels & Journal de Bord
 
-Tous les livrables d'évaluation demandés par l'enseignant sont déposés dans le dossier `docs/` et figés par l'étiquette Git `compte-rendu` :
+Tous les livrables d'évaluation demandés par l'enseignant sont déposés dans le dossier `docs/` :
 
-1. **Compte Rendu Global Markdown :** [docs/compte-rendu.md](docs/compte-rendu.md)  
-   *Contient les 8 sections complètes, les analyses de matrice de confusion, l'arbitrage du seuil d'incertitude et les captures d'écran.*
-2. **Compte Rendu Global LaTeX :** [docs/compte-rendu.tex](docs/compte-rendu.tex)  
-   *Document LaTeX structuré reprenant l'intégralité du compte rendu avec inclusion directe des figures haute résolution et des tableaux formatés.*
-3. **Bilans intermédiaires :** [docs/semaine2.md](docs/semaine2.md) (Analyse des erreurs) et [docs/semaine3.md](docs/semaine3.md) (Seuil d'incertitude).
-4. **Figures & Captures :** Stockées dans [docs/images/](docs/images/) (`matrice_confusion.png`, `interface_streamlit.png`, `interface_csv.png`).
+1. **Journal de bord officiel (TP1 à TP5) :** [docs/journal-tp1-tp5.md](docs/journal-tp1-tp5.md)  
+   *Traçabilité exhaustive commande par commande, difficultés résolues, répartition détaillée et bilans.*
+2. **Compte Rendu Global Markdown :** [docs/compte-rendu.md](docs/compte-rendu.md)  
+   *Synthèse scientifique des travaux, matrice de confusion et seuil d'incertitude.*
+3. **Bilans hebdomadaires :**  
+   - [docs/semaine2.md](docs/semaine2.md) (Analyse des erreurs sac de mots)
+   - [docs/semaine3.md](docs/semaine3.md) (Architecture d'exposition API)
+   - [docs/semaine4.md](docs/semaine4.md) (Qualité statique, abstention et jeu d'or)
+   - [docs/semaine5.md](docs/semaine5.md) (Interface découplée et gestion des pannes)
 
 ---
 
 ## 🔄 Intégration Continue (CI / CD)
 
-Le dépôt intègre un pipeline automatisé via **GitHub Actions** ([.github/workflows/ci.yml](.github/workflows/ci.yml)) déclenché à chaque `push` et sur chaque tag `compte-rendu` :
-- **Vérification de l'historique collaboratif :** Exécute `test_git_history.py` pour valider les contributions des deux membres.
-- **Exécution des tests de non-régression :** Vérifie que l'ensemble des **45 tests pytest** sont au vert.
-- **Contrôle MLOps automatique :** Valide automatiquement que le fichier `models/metrics.json` respecte le contrat de performance ($F_1 \ge 0,85$) sans jamais avoir besoin de télécharger le modèle binaire.
+Le dépôt intègre un pipeline automatisé via **GitHub Actions** ([.github/workflows/ci.yml](.github/workflows/ci.yml)) déclenché à chaque `push` :
+1. **Vérification environnement :** validation par `scripts/check_setup.py`.
+2. **Entraînement automatique du modèle de test :** exécution reproductible de `make_demo.py` et `train.py`.
+3. **Audit de qualité statique :** passage obligatoire de `ruff check .` et `mypy api`.
+4. **Validation de couverture :** vérification que la couverture de tests dépasse **95%** (`--cov-fail-under=95`).
+5. **Contrat MLOps :** validation du contrat de performance sur `models/metrics.json` ($F_1 \ge 0,85$).
 
 ---
 
-## 🛠️ Guide d'Exécution Locale
+## 🛠️ Guide d'Exécution Locale Rapide
 
-### 1. Installation de l'environnement (3 commandes)
 ```bash
-python -m venv .venv
-# Sous Windows PowerShell :
+# 1. Cloner et installer l'environnement
+git clone https://github.com/Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3.git
+cd Tp1_Lamzouri-Ishak_Amrani-Ismail_G3
+py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-# Sous Linux / macOS :
-source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
 
-pip install -r requirements.txt
-```
-
-### 2. Lancer la suite de tests automatisés (45 tests)
-```bash
-pytest -q
-```
-*Résultat attendu : `45 passed`*
-
-### 3. Entraîner et évaluer le modèle
-```bash
-# Générer les données de démonstration :
+# 2. Entraîner le modèle
 python src/make_demo.py
+python src/train.py
 
-# Entraîner le modèle de production Allociné :
-python src/train.py --allocine
+# 3. Lancer l'ensemble des tests automatisés
+pytest -q
 
-# Évaluer le modèle et afficher la matrice de confusion :
-python src/evaluate.py --allocine
-```
+# 4. Lancer l'API FastAPI (terminal 1)
+uvicorn api.main:app --reload
 
-### 4. Démarrer l'application Streamlit
-```bash
+# 5. Lancer l'interface Streamlit (terminal 2)
 streamlit run ui/app.py
 ```
-*L'interface s'ouvre sur `http://localhost:8501`.*

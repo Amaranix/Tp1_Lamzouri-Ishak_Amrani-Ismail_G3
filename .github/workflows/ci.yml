@@ -9,7 +9,7 @@ on:
 
 jobs:
   test-and-quality:
-    name: Verification complete (TP1 a TP3)
+    name: Verification complete (TP1 a TP5)
     runs-on: ubuntu-latest
     steps:
       - name: Recuperer le code (historique complet pour test_git_history)
@@ -23,22 +23,43 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Installer les dependances
+      - name: Installer les dependances de base
         run: |
           python -m venv .venv
           . .venv/bin/activate
-          pip install --upgrade pip
-          pip install pytest pandas scikit-learn joblib fastapi uvicorn pydantic httpx streamlit requests plotly
+          pip install --upgrade pip "streamlit==1.39.*"
+          pip install -r requirements.txt
 
       - name: Verifier l'environnement (check_setup.py)
         run: |
           . .venv/bin/activate
           python scripts/check_setup.py
 
-      - name: Executer l'ensemble des 45 tests automatisés
+      - name: Modele de demonstration pour les tests
         run: |
           . .venv/bin/activate
-          pytest -v
+          python src/make_demo.py
+          python src/train.py
+
+      - name: Outils de qualite (TP4)
+        run: |
+          . .venv/bin/activate
+          pip install -r requirements-dev.txt
+
+      - name: ruff
+        run: |
+          . .venv/bin/activate
+          ruff check .
+
+      - name: mypy
+        run: |
+          . .venv/bin/activate
+          mypy api
+
+      - name: Tests et couverture
+        run: |
+          . .venv/bin/activate
+          pytest -q --cov=api --cov-report=term-missing --cov-fail-under=95
 
       - name: Valider la conformite du contrat de metriques (metrics.json)
         run: |

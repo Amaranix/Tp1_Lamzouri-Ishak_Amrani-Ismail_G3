@@ -38,3 +38,16 @@ htmlcov/
 
 # TP5
 !data/avis_exemple.csv
+
+# Documents et archives non sollicités
+*.pdf
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Images temporaires à la racine du dépôt (les captures dans docs/captures/ restent autorisées)
+/*.png
+/*.jpg
+/*.jpeg
+

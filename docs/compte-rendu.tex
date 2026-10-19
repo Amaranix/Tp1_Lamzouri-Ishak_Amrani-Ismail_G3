@@ -59,7 +59,7 @@ Pour le \textbf{Cas 3 (Priorisation des avis négatifs)}, l'approche retenue est
 Le dépôt \texttt{sentiment-app} sépare strictement les responsabilités pour garantir la reproductibilité et l'hygiène logicielle :
 \begin{itemize}
     \item \texttt{src/} : logique métier et scripts d'entraînement, d'évaluation et de prédiction.
-    \item \texttt{ui/} : interface interactive Streamlit (\texttt{app.py}) et fonctions pures testables (\texttt{helpers.py}).
+    \item \texttt{ui/} : interface interactive Streamlit (\texttt{app.py}) et client HTTP découplé (\texttt{client.py}).
     \item \texttt{tests/} : suite automatisée \texttt{pytest} validant 45 tests unitaires et d'intégration.
     \item \texttt{models/} : métriques versionnées (\texttt{metrics.json}) et modèle sérialisé (\texttt{sentiment.joblib}).
     \item \texttt{docs/} : fiches de cadrage du TP1, images et comptes rendus.
@@ -145,7 +145,7 @@ Avec des ressources industrielles, nous remplacerions le pipeline par un modèle
 \section{Répartition du travail}
 \begin{itemize}
     \item \textbf{Lamzouri Ishak :} Initialisation du dépôt Git, environnement virtuel, fiches Cas 1 et Cas 2, intégration du TP2, entraînement sur Allociné et validation des métriques.
-    \item \textbf{Amrani Ismail :} Fiche Cas 3, intégration du TP3 (Streamlit et helpers), analyse du seuil d'incertitude, exécution de la suite complète de 45 tests et rédaction du compte rendu.
+    \item \textbf{Amrani Ismail :} Fiche Cas 3, conception de l'API REST (TP3) et du client Streamlit (TP5), analyse du seuil d'abstention, validation de la suite complète de 97 tests et rédaction du compte rendu.
 \end{itemize}
 
 \subsection*{Outils d'aide à la rédaction}

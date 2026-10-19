@@ -136,8 +136,8 @@ Pour résoudre ces confusions structurelles, il faudrait employer une architectu
 
 ![Interface visuelle Streamlit](captures/interface_streamlit.png)
 
-Pour compenser les faiblesses du modèle linéaire sur les avis ambigus sans bloquer la chaîne de traitement, nous avons introduit un mécanisme de détection d'incertitude dans `ui/helpers.py` via la constante `SEUIL_INCERTITUDE = 0.60`.
-Lorsqu'un avis obtient une probabilité maximale prédite inférieure à ce seuil (c'est-à-dire que le modèle hésite avec une confiance comprise entre 50% et 60%), son statut passe automatiquement à **« à vérifier »** au lieu d'imposer un label binaire tranché.
+Pour compenser les faiblesses du modèle linéaire sur les avis ambigus sans bloquer la chaîne de traitement, nous avons introduit un mécanisme d'abstention dans l'API (`api/model.py` via la constante `SEUIL_ABSTENTION = 0.60`) répercuté dans l'interface (`ui/client.py` via le verdict `INDETERMINE`).
+Lorsqu'un avis obtient une probabilité maximale prédite inférieure à ce seuil (c'est-à-dire que le modèle hésite avec une confiance comprise entre 50% et 60%), son statut passe automatiquement à **« Je ne sais pas : à faire vérifier par un humain »** au lieu d'imposer un label binaire tranché.
 
 ### Analyse de l'arbitrage métier et impact chiffré
 
@@ -195,7 +195,7 @@ Avec le recul de ces trois séances et dans le contexte d'une équipe industriel
 | Membre | Ce qu'il a pris en charge |
 | :--- | :--- |
 | **Lamzouri Ishak** | Initialisation du dépôt Git, configuration de l'environnement virtuel, rédaction des fiches de cadrage (Cas 1 et Cas 2), intégration du kit TP2 (scripts d'entraînement et d'évaluation), entraînement sur le jeu Allociné et validation des métriques de performance. |
-| **Amrani Ismail** | Rédaction de la fiche de cadrage Cas 3, intégration du kit TP3 (Streamlit et helpers), analyse de la sensibilité du seuil d'incertitude, exécution de la suite complète des 45 tests automatisés et co-rédaction du compte rendu global. |
+| **Amrani Ismail** | Rédaction de la fiche de cadrage Cas 3, conception de l'API REST (TP3) et du client Streamlit (TP5), analyse de la sensibilité du seuil d'abstention, validation de la suite complète des 97 tests automatisés (95 passed, 2 xfailed) et co-rédaction du compte rendu global. |
 
 ---
 

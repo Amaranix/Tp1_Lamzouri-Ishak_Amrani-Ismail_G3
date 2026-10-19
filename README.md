@@ -10,7 +10,7 @@ Ce dépôt retrace l'ensemble des travaux réalisés de la semaine 1 à la semai
 | Rôle | Nom & Prénom | Identifiant GitHub | Responsabilités & Réalisations (TP1 à TP5) |
 | :--- | :--- | :--- | :--- |
 | **Membre A** | **Lamzouri Ishak** | [@inazuma2004](https://github.com/inazuma2004) | • Initialisation du dépôt Git & configuration de l'environnement virtuel (.venv)<br>• Cadrage métier : Cas 1 (Ordonnances - Règles métier) & Cas 2 (Règlement - RAG)<br>• Intégration du Kit TP2 (`train.py`, `evaluate.py`, `predict.py`)<br>• Entraînement du modèle de production sur Allociné (20 000 avis, $F_1 = 0,9205$)<br>• Exposition API FastAPI TP3 (`api/main.py`, `api/model.py`, routes `/health` et `/predict`)<br>• Écriture des tests aux limites TP4 (`test_limites.py`) et calibration du seuil d'abstention<br>• Intégration de l'interface Streamlit découplée TP5 (`ui/app.py`, `ui/client.py`) |
-| **Membre B** | **Amrani Ismail** | [@Amaranix](https://github.com/Amaranix) | • Cadrage métier : Cas 3 (Priorisation des avis négatifs - Machine Learning)<br>• Génération des dépendances, recettes et tests d'intégration<br>• Recette fonctionnelle de l'API FastAPI (contrôles T15 à T20, gestion des refus 422)<br>• Implémentation des tests d'intégration TP4 (`test_integration.py`) et audit qualité `ruff`/`mypy`<br>• Rédaction du jeu d'or (`data/jeu_or.csv`) et analyse d'erreurs<br>• Validation du traitement de lot CSV TP5 (`data/avis_exemple.csv`) et validation des 98 tests |
+| **Membre B** | **Amrani Ismail** | [@Amaranix](https://github.com/Amaranix) | • Cadrage métier : Cas 3 (Priorisation des avis négatifs - Machine Learning)<br>• Génération des dépendances, recettes et tests d'intégration<br>• Recette fonctionnelle de l'API FastAPI (contrôles T15 à T20, gestion des refus 422)<br>• Implémentation des tests d'intégration TP4 (`test_integration.py`) et audit qualité `ruff`/`mypy`<br>• Rédaction du jeu d'or (`data/jeu_or.csv`) et analyse d'erreurs<br>• Validation du traitement de lot CSV TP5 (`data/avis_exemple.csv`) et validation des 97 tests (95 passed, 2 xfailed) |
 
 ---
 
@@ -27,7 +27,7 @@ Ce dépôt retrace l'ensemble des travaux réalisés de la semaine 1 à la semai
 - **Objectif :** Construire un pipeline scikit-learn reproductible (`TfidfVectorizer` + `LogisticRegression`), évaluer les performances et analyser la cause structurelle des erreurs.
 - **Règles MLOps appliquées :**
   - Découpage stratifié `train_test_split` (80% / 20%) **avant** toute vectorisation pour bannir toute fuite de données (*data leakage*).
-  - `models/metrics.json` est **versionné dans Git** (contrat de performance léger audité par la CI).
+  - `models/metrics.json` est **versionné dans Git** (contrat de performance léger audité par la CI, tracé à $F_1 = 0{,}879$ sur le jeu démo conformément au pipeline CI, validé à $F_1 = 0{,}9205$ sur Allociné).
   - `models/sentiment.joblib` n'est **jamais versionné** (artefact binaire lourd exclu par le `.gitignore`, régénérable par commande).
 - **Livrables :**
   - Modèle entraîné sur 20 000 avis Allociné : **$F_1$ Macro = 0,9205** (seuil exigé : 0,85).
@@ -66,7 +66,7 @@ Ce dépôt retrace l'ensemble des travaux réalisés de la semaine 1 à la semai
   - Interface Streamlit dans `ui/` (`app.py`, `client.py`).
   - Tests unitaires et d'interface (`tests/test_client.py`, `tests/test_interface.py`).
   - Bilan d'interface : [docs/semaine5.md](docs/semaine5.md).
-  - Suite de tests globale validée : **98 tests passés, 2 xfailed**.
+  - Suite de tests globale validée : **95 passed, 2 xfailed (97 tests au total)**.
 
 ---
 

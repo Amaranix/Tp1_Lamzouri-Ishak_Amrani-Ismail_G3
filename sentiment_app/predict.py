@@ -27,6 +27,9 @@ def chemin_modele() -> Path:
     env = os.environ.get(ENV_MODELE)
     if env:
         return Path(env)
+    import sys
+    if "predict" in sys.modules and hasattr(sys.modules["predict"], "MODELE"):
+        return Path(sys.modules["predict"].MODELE)
     racine = Path(__file__).resolve().parents[1]
     return racine / "models" / "sentiment.joblib"
 

@@ -3,13 +3,13 @@ name: CI
 on:
   push:
     branches: [ main ]
-    tags: [ 'compte-rendu*' ]
+    tags: [ 'compte-rendu*', 'v*' ]
   pull_request:
     branches: [ main ]
 
 jobs:
   test-and-quality:
-    name: Verification complete (TP1 a TP5)
+    name: Verification complete (TP1 a TP6)
     runs-on: ubuntu-latest
     steps:
       - name: Recuperer le code (historique complet pour test_git_history)
@@ -29,6 +29,7 @@ jobs:
           . .venv/bin/activate
           pip install --upgrade pip "streamlit==1.39.*"
           pip install -r requirements.txt
+          pip install -e .
 
       - name: Verifier l'environnement (check_setup.py)
         run: |
@@ -72,3 +73,12 @@ jobs:
           assert m['f1_macro'] >= m['seuil_f1'], f'F1 insuffisant : {m[\"f1_macro\"]} < {m[\"seuil_f1\"]}'
           print('Validation MLOps reussie : seuil F1 respecte')
           "
+
+      - name: Roue installee hors du depot (TP6)
+        run: |
+          . .venv/bin/activate
+          pip install build
+          python -m build --wheel
+          python -m venv "$RUNNER_TEMP/roue"
+          "$RUNNER_TEMP/roue/bin/pip" install dist/*.whl
+          "$RUNNER_TEMP/roue/bin/sentiment" --version

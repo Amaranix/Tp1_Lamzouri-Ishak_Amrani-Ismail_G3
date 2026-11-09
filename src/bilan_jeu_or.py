@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Bilan du jeu d'or : ce que l'API répond à chacun de vos avis (TP4, étape C).
+"""Bilan du jeu d'or : ce que l'API répond à chacun de vos avis (TP 1).
 
 Usage, depuis la racine du dépôt, modèle entraîné :
   python src/bilan_jeu_or.py

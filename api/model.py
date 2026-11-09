@@ -1,62 +1,50 @@
-"""Pont entre l'API et le paquet sentiment_app.
+"""Raccord entre l'API et le modèle entraîné par src/train.py (TP 1).
 
-L'API importe le paquet comme n'importe quelle dépendance installée,
-sans manipulation manuelle des chemins d'importation.
+L'API n'entraîne rien et ne connaît pas scikit-learn : elle appelle la fonction
+predict() de src/predict.py, qui charge models/sentiment.joblib une seule fois.
 """
-from typing import Literal, TypedDict
+import sys
+from pathlib import Path
+from typing import TypedDict
 
-from sentiment_app.predict import SEUIL_ABSTENTION, charger_modele
+from api.schemas import Label
 
-LabelType = Literal["POSITIVE", "NEGATIVE", "INDETERMINE"]
+RACINE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RACINE / "src"))
+from predict import charger_modele  # noqa: E402  (fonctions de src/predict.py)
+from predict import predict as _predict  # noqa: E402
+
+# Seuil d'abstention, choisi avec src/courbe_seuil.py sur le jeu de démonstration (58 avis de test) :
+# à 0,60, l'API répond à 42 avis (72 %), avec 2 erreurs au lieu de 7 ; les 16 autres vont à un humain.
+SEUIL_ABSTENTION = 0.60
+# Étiquettes du modèle -> étiquettes du contrat : une correspondance explicite, vérifiée au démarrage
+CORRESPONDANCE: dict[str, Label] = {"positive": "POSITIVE", "negative": "NEGATIVE"}
 
 
-class PredictResult(TypedDict):
-    label: LabelType
+class Prediction(TypedDict):
+    label: Label
     score: float
     text: str
 
 
 class SentimentClassifier:
-    """Enveloppe du modèle TP2 avec l'interface attendue par l'API."""
+    """Enveloppe du modèle avec l'interface attendue par l'API."""
 
-    model_name = "tfidf-logreg (TP2, models/sentiment.joblib)"
+    model_name = "tfidf-logreg (models/sentiment.joblib)"
 
     def __init__(self) -> None:
-        pipeline = charger_modele()
-        # Correspondance explicite vérifiée au démarrage
-        classes = set(pipeline.classes_)
-        classes_attendues = {"positive", "negative"}
-        if not classes.issubset(classes_attendues):
-            raise ValueError(f"Classes du modèle inconnues : {classes}")
-        self.pipeline = pipeline
+        modele = charger_modele()  # FileNotFoundError si le joblib manque : on ne démarre pas
+        inconnues = {str(c) for c in modele.classes_} - set(CORRESPONDANCE)
+        if inconnues:  # un modèle réentraîné sur d'autres étiquettes casserait le contrat
+            raise ValueError(f"classes inconnues du contrat : {sorted(inconnues)}")
 
-    def predict(self, text: str) -> PredictResult:
-        """Renvoie {'label': 'POSITIVE'|'NEGATIVE'|'INDETERMINE', 'score': float, 'text': aperçu}."""
-        if not isinstance(text, str) or not text.strip():
-            raise ValueError("texte vide")
-        probas = self.pipeline.predict_proba([text])[0]
-        idx = int(probas.argmax())
-        score = round(float(probas[idx]), 4)
-        raw_label = str(self.pipeline.classes_[idx]).lower()
-
-        # Correspondance explicite sans .upper() sauvage
-        if score < SEUIL_ABSTENTION:
-            label: LabelType = "INDETERMINE"
-        elif raw_label == "positive":
-            label = "POSITIVE"
-        elif raw_label == "negative":
-            label = "NEGATIVE"
-        else:
-            label = "INDETERMINE"
-
-        return {"label": label, "score": score, "text": text[:100]}
+    def predict(self, text: str) -> Prediction:
+        """Renvoie l'étiquette du contrat, ou INDETERMINE quand le modèle hésite."""
+        r = _predict(text)
+        label: Label = "INDETERMINE" if r["score"] < SEUIL_ABSTENTION else CORRESPONDANCE[r["label"]]
+        return {"label": label, "score": r["score"], "text": text[:100]}
 
 
 def load_model() -> SentimentClassifier:
-    """Construit le classifier."""
+    """Construit le classifier (le cache de chargement est dans src/predict.py)."""
     return SentimentClassifier()
-
-
-def predict(classifier: SentimentClassifier, text: str) -> PredictResult:
-    """Classe un texte avec le modèle déjà chargé."""
-    return classifier.predict(text)

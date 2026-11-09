@@ -20,7 +20,9 @@ mlruns/
 mlflow.db
 
 # Éditeurs et système
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea/
 .DS_Store
 Thumbs.db
@@ -39,15 +41,6 @@ htmlcov/
 # TP5
 !data/avis_exemple.csv
 
-# Documents et archives non sollicités
-*.pdf
-*.zip
-*.tar.gz
-*.rar
-*.7z
-
-# Images temporaires à la racine du dépôt (les captures dans docs/captures/ restent autorisées)
-/*.png
-/*.jpg
-/*.jpeg
-
+# TP 4 : le modèle est copié dans le paquet au moment de construire, jamais commité
+src/sentiment_app/modele/*.joblib
+docs/livrable-tp4.txt

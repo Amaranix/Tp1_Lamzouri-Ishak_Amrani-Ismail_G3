@@ -1,27 +1,32 @@
+# Configuration du paquet (TP 4) et des outils de qualité.
+
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=69", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "sentiment-app"
-version = "0.6.0"
-description = "Analyse de sentiment d'avis en français (projet TP1 à TP6)"
+version = "1.0.0"
+description = "Classifieur de sentiment d'avis clients en français"
+readme = "README-PAQUET.md"
 requires-python = ">=3.11"
+authors = [{ name = "Binôme sentiment-app" }]
 dependencies = [
-    "scikit-learn>=1.4",
-    "joblib>=1.3",
-    "pandas>=2.0",
-    "click>=8.1",
-    "fastapi>=0.110",
-    "uvicorn>=0.29",
+    "scikit-learn==1.5.*",   # le modèle sérialisé dépend de cette version : on la fige
+    "joblib>=1.4",
 ]
 
-[project.scripts]
-sentiment = "sentiment_app.cli:main"
+[project.optional-dependencies]
+test = ["pytest>=8"]
 
-# La roue contient le paquet, l'API et l'interface. Ni tests, ni données, ni modèle.
+[project.scripts]
+sentiment = "sentiment_app.cli:main"   # la commande créée à l'installation
+
 [tool.setuptools.packages.find]
-include = ["sentiment_app*", "api*", "ui*"]
+where = ["src"]                        # seul src/sentiment_app/ est un paquet : train.py et predict.py restent des scripts
+
+[tool.setuptools.package-data]
+sentiment_app = ["modele/*.joblib"]    # le modèle voyage dans la roue
 
 [tool.ruff]
 target-version = "py311"
@@ -34,11 +39,12 @@ select = ["E4", "E7", "E9", "F", "I", "B"]
 
 [tool.mypy]
 python_version = "3.11"
+mypy_path = "src"            # pour que mypy trouve predict.py, importé par api/model.py
 check_untyped_defs = true
 warn_unused_ignores = true
 
 [[tool.mypy.overrides]]
-module = ["joblib", "joblib.*", "sklearn", "sklearn.*", "pandas", "pandas.*", "uvicorn", "uvicorn.*", "click", "click.*"]
+module = ["joblib", "joblib.*", "sklearn", "sklearn.*", "pandas", "pandas.*", "uvicorn", "uvicorn.*"]
 ignore_missing_imports = true
 
 [tool.coverage.report]

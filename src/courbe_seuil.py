@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Courbe du seuil d'abstention, mesurée sur le jeu de test du TP2 (TP4, étape C).
+"""Courbe du seuil d'abstention, mesurée sur le jeu de test du TP 1 (TP 2).
 
 Le modèle ne répond que si sa confiance atteint le seuil ; sinon l'avis part vers
 un humain. Pour chaque seuil, on lit la part des avis auxquels il répond, et son

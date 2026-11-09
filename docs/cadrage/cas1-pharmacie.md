@@ -4,11 +4,11 @@
 
 ## Besoin en une phrase (obligatoire)
 
-Détecter automatiquement si une ordonnance médicale transmise à la pharmacie contient tous les champs obligatoires et mentions légales avant sa délivrance.
+Signaler au pharmacien toute ordonnance à laquelle il manque un champ obligatoire, avant la délivrance des médicaments.
 
 ## Utilisateur final (obligatoire)
 
-Les préparateurs et pharmaciens d'officine au comptoir lors de la réception ou de la numérisation des ordonnances.
+Le pharmacien de garde, qui reçoit une alerte au moment de la saisie au lieu de relire chaque ordonnance ligne par ligne.
 
 ## Approche retenue (obligatoire)
 
@@ -21,24 +21,24 @@ Cocher une seule case :
 
 ## Justification (obligatoire, citer au moins deux critères de la grille : (a) données étiquetées, (b) vérifiabilité, (c) coût par requête, (d) conséquence d'une erreur)
 
-(a) Il n'existe pas au départ de base d'ordonnances étiquetées et la réglementation définit déjà précisément la liste exhaustive des mentions obligatoires (posologie, identification du prescripteur, signature, date). (b) La vérification doit être 100 % explicable et auditable : chaque champ manquant doit pouvoir être explicitement pointé et vérifié par le pharmacien. (d) La conséquence d'une erreur est critique car délivrer un médicament sur une fausse ou mauvaise ordonnance engage la responsabilité pénale et met en danger la santé du patient ; une validation humaine finale reste donc obligatoire.
+(a) Aucune base d'ordonnances étiquetées complètes ou incomplètes n'existe au départ, et en constituer une demanderait des mois. (b) Le pharmacien doit pouvoir expliquer au patient quel champ manque : une règle se montre, un modèle statistique non. (d) Une ordonnance validée à tort a une conséquence grave sur la santé, ce qui interdit une approche dont on ne peut pas justifier chaque décision.
 
 ## Données nécessaires et leur origine (obligatoire)
 
-Champs textuels extraits des ordonnances (formulaire de saisie ou OCR) et référentiel réglementaire officiel des mentions obligatoires de prescription.
+La liste réglementaire des champs obligatoires d'une ordonnance (prescripteur, date, posologie, durée, signature), fournie par le service pharmacie. Pour les tests, uniquement des ordonnances fictives rédigées par l'équipe : aucune ordonnance réelle n'entre dans le projet.
 
 ## Métrique de succès et seuil d'acceptation (obligatoire)
 
-Taux de conformité des détections avec un rappel de 100 % sur les champs critiques légaux sur un jeu d'évaluation de 100 ordonnances tests.
+Taux de champs obligatoires manquants effectivement détectés, mesuré sur un jeu de 50 ordonnances fictives dont la moitié est incomplète. Acceptation à 100 pour cent de détection, avec moins de 10 pour cent de fausses alertes.
 
 ## Conséquence d'une erreur et validation humaine prévue (obligatoire)
 
-Une fausse validation risquerait la délivrance d'un traitement inadapté ou non couvert ; le pharmacien valide toujours obligatoirement l'ordonnance à l'écran avant distribution.
+Une alerte manquée peut conduire à délivrer un médicament sur une ordonnance non conforme. Le système ne bloque donc rien seul : il affiche le champ suspect, et le pharmacien valide chaque ordonnance, signalée ou non, avant la délivrance.
 
 ## Risques éthiques ou de confidentialité (obligatoire)
 
-Données médicales et de santé hautement sensibles protégées par le secret médical ; aucun envoi vers des API tierces externes et anonymisation stricte lors de tout stockage local.
+Les ordonnances sont des données de santé, protégées par la loi 09-08 au Maroc et par le RGPD en Europe. Aucune ordonnance réelle, aucun nom de patient et aucun identifiant ne sont utilisés dans ce cours, et rien n'est envoyé à un service externe.
 
 ## Approche écartée et pourquoi (facultatif)
 
-Machine learning ou modèle génératif écartés car ils introduisent un risque d'hallucination ou d'imprécision inacceptable pour un contrôle réglementaire strict et déterministe.
+Le machine learning : il faudrait d'abord constituer un jeu étiqueté de plusieurs milliers d'ordonnances, pour un gain nul sur une règle dont la liste des champs est déjà écrite dans le texte réglementaire.

@@ -1,4 +1,4 @@
 [core]
     remote = monstockage
 ['remote "monstockage"']
-    url = C:/Users/hp/AppData/Local/Temp/dvc-remote
+    url = /tmp/dvc-remote

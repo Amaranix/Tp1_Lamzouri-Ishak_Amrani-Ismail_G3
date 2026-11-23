@@ -43,7 +43,7 @@ def main(argv=None) -> None:
     args = parser.parse_args(argv)
 
     modele = charger_registre() if args.registre else charger()
-    for texte, etiquette in zip(args.textes, predire(args.textes, modele)):
+    for texte, etiquette in zip(args.textes, predire(args.textes, modele), strict=True):
         print(f"{etiquette}\t{texte}")
 
 

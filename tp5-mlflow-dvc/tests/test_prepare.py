@@ -2,9 +2,9 @@
 
 import pandas as pd
 import pytest
+from prepare import nettoyer, preparer
 
 from make_demo import generer
-from prepare import nettoyer, preparer
 
 
 @pytest.mark.parametrize(

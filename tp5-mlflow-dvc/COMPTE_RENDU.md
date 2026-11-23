@@ -299,6 +299,7 @@ et ne relance que ce qui a changé. Les deux se complètent.
 | 7 | Message `mlflow.agent.hint` ajouté par MLflow 3.18 à chaque commande | `export MLFLOW_DISABLE_AGENT_HINT=1` |
 | 8 | Disque presque plein | `pip install --no-cache-dir` |
 | 9 | Avertissements « LF will be replaced by CRLF » | sans effet sur le TP : les fichiers restent identiques pour DVC, qui travaille sur les sorties |
+| 10 | La CI du dépôt (`ruff check .`, règles E, F, I, B) a refusé 8 lignes du kit fourni | corrigées plutôt qu'exclues : imports triés, `pandas` inutilisé retiré, `zip(..., strict=True)`, variable `l` renommée, `pytest.raises(MlflowException)` au lieu de `Exception` ; toujours 34 tests verts |
 
 Variables utilisées dans notre session Git Bash, dans le dossier `tp5-mlflow-dvc/` :
 

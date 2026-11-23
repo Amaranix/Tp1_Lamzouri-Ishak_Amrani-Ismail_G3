@@ -55,7 +55,7 @@ def test_python_env_reprend_les_dependances_de_requirements():
     deps = {d for d in env["dependencies"] if isinstance(d, str)}
     lignes = (RACINE / "requirements.txt").read_text(encoding="utf-8").splitlines()
     # pytest n'est utile que pour les tests, pas pour l'exécution du projet.
-    attendues = {l.strip() for l in lignes if l.strip() and not l.strip().startswith("pytest")}
+    attendues = {ligne.strip() for ligne in lignes if ligne.strip() and not ligne.strip().startswith("pytest")}
     assert attendues == deps
 
 

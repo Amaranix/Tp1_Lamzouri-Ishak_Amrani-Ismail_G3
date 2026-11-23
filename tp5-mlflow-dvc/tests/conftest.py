@@ -3,15 +3,15 @@
 import sys
 from pathlib import Path
 
-import pandas as pd
 import pytest
 import yaml
 
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 
-from make_demo import generer  # noqa: E402
 from prepare import preparer  # noqa: E402
+
+from make_demo import generer  # noqa: E402
 
 
 @pytest.fixture

@@ -29,5 +29,5 @@ def test_avis_positif_avec_vocabulaire_appris(modele):
 def test_avis_negatif_donne_plus_de_poids_au_negatif_qu_au_positif(modele):
     # Le modèle est jeune (290 avis) : on vérifie l'orientation des probabilités,
     # pas une étiquette exacte, qui dépendrait de la classe majoritaire « neutre ».
-    proba = dict(zip(modele.classes_, modele.predict_proba(["Le service est décevant."])[0]))
+    proba = dict(zip(modele.classes_, modele.predict_proba(["Le service est décevant."])[0], strict=True))
     assert proba["negatif"] > proba["positif"]

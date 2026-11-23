@@ -32,6 +32,9 @@ EXPERIENCE = "sentiment-app"
 
 def construire_pipeline(ngram_max: int, min_df: int, seed: int) -> Pipeline:
     """Vectorisation TF-IDF suivie d'une régression logistique."""
+    # sans cette garde, ngram_range=(1, 0) est accepté ici et ne casse qu'au fit(), loin de la cause
+    if ngram_max < 1:
+        raise ValueError(f"ngram_max doit être au moins 1 (reçu : {ngram_max})")
     return Pipeline(
         [
             ("tfidf", TfidfVectorizer(ngram_range=(1, ngram_max), min_df=min_df)),

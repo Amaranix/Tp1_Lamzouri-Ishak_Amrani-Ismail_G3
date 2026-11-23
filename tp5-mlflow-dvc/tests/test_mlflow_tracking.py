@@ -42,3 +42,16 @@ def test_option_ngram_max_remplace_params_et_se_journalise(projet_temporaire, ur
     run = MlflowClient().get_run(run_id)
     assert run.data.params["ngram_range"] == "1-3"
     assert abs(run.data.metrics["f1_macro"] - f1) < 1e-9
+
+
+def test_seed_du_run_vient_de_params_yaml(projet_temporaire, uri_mlflow, params_du_projet):
+    """Exercice 2 : la graine journalisée est celle de params.yaml, pas une valeur codée en dur."""
+    params = projet_temporaire / "params.yaml"
+    graine = params_du_projet["train"]["seed"] + 1  # une autre valeur que 42, pour prouver la lecture du fichier
+    params.write_text(params.read_text(encoding="utf-8").replace(
+        f"seed: {params_du_projet['train']['seed']}", f"seed: {graine}"), encoding="utf-8")
+
+    _, run_id = main(racine=projet_temporaire, uri_suivi=uri_mlflow)
+
+    mlflow.set_tracking_uri(uri_mlflow)
+    assert MlflowClient().get_run(run_id).data.params["seed"] == str(graine)

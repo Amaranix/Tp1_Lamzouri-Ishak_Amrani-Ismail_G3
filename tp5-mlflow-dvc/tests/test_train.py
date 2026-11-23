@@ -46,3 +46,10 @@ def test_les_fichiers_de_sortie_existent(projet_temporaire):
     assert hasattr(modele, "predict")
     assert metriques == {"f1_macro": round(f1, 4)}
     assert run_id
+
+
+@pytest.mark.parametrize("ngram_max", [0, -1])
+def test_ngram_max_inferieur_a_1_refuse(ngram_max):
+    """Exercice 1 : un n-gramme de taille 0 n'a pas de sens, on le refuse dès la construction."""
+    with pytest.raises(ValueError, match="ngram_max"):
+        construire_pipeline(ngram_max, 2, 42)

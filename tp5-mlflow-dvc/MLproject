@@ -5,3 +5,5 @@ entry_points:
     parameters:
       ngram_max: {type: int, default: 2}
     command: "python src/train.py --ngram-max {ngram_max}"
+  promote:
+    command: "python src/promote.py"

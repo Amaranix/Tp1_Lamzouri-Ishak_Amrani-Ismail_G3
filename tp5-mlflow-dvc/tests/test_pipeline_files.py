@@ -57,3 +57,9 @@ def test_python_env_reprend_les_dependances_de_requirements():
     # pytest n'est utile que pour les tests, pas pour l'exécution du projet.
     attendues = {l.strip() for l in lignes if l.strip() and not l.strip().startswith("pytest")}
     assert attendues == deps
+
+
+def test_mlproject_a_un_point_d_entree_promote():
+    """Exercice bonus : `mlflow run . -e promote` lance le script de promotion."""
+    commande = _charger("MLproject")["entry_points"]["promote"]["command"]
+    assert commande == "python src/promote.py"

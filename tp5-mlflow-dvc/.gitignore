@@ -5,4 +5,8 @@ mlruns/
 mlflow.db
 models/*
 !models/metrics.json
-data/prepared/
+data/*
+!data/*.dvc
+!data/.gitignore
+docs/photo_etudiant.jpg
+docs/photo_etudiant.png

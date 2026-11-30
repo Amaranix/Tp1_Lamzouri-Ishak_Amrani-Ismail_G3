@@ -2,6 +2,20 @@
 
 Projet fil rouge du cours « Développement et déploiement d'applications intelligentes ». Il entraîne un classifieur de sentiments en français (positif, neutre, négatif), suit ses expériences avec MLflow, versionne ses données et son pipeline avec DVC, puis promeut le meilleur modèle dans le registre MLflow.
 
+## Rendu
+
+- [Formulaire officiel du TP5 complété (PDF)](docs/TP5_Lamzouri_Ishak_G3.pdf) et [source LaTeX](docs/TP5_Lamzouri_Ishak_G3.tex).
+- [Compte rendu du binôme](COMPTE_RENDU.md), [déroulé avec les sorties](TP5_complet.md) et [captures MLflow](docs/captures/).
+
+Le CSV de démonstration est déterministe. Pour repartir d’un clone sans accès au stockage DVC local du binôme, lancer `python src/make_demo.py`, puis `dvc repro` depuis ce dossier avec l’environnement et l’URI MLflow configurés.
+
+Pour afficher les essais DVC du rendu et leur référence Git depuis un clone, récupérer les références d’expériences, puis comparer leurs métriques. Les scores pour `ngram_max` de 1, 2 et 3 sont respectivement 0,8445, 0,8368 et 0,7693. Les fins de ligne de `src/train.py` ont été normalisées lors du rejeu. DVC affiche donc une empreinte de fichier différente pour les deux essais.
+
+~~~powershell
+git fetch origin "refs/exps/8e/8eb8bf9a4572df7576440ec0a25c1fce1f49c6/*:refs/exps/8e/8eb8bf9a4572df7576440ec0a25c1fce1f49c6/*"
+dvc exp show --only-changed --hide-workspace --rev 8e8eb8b
+~~~
+
 ## Structure
 
 ```
@@ -21,7 +35,7 @@ sentiment-app/
 └── .gitignore
 ```
 
-Les dossiers `data/prepared/`, `models/`, `mlruns/`, le fichier `mlflow.db` et le cache DVC sont générés. Ils ne sont pas versionnés dans Git.
+Le modèle, les données préparées, les artefacts `mlruns/`, la base `mlflow.db` et le cache DVC sont générés localement. Git suit la métrique de référence dans `models/metrics.json`.
 
 ## 1. Installation
 

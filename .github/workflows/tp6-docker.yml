@@ -1,0 +1,62 @@
+name: TP6 Docker
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    paths:
+      - '.github/workflows/tp6-docker.yml'
+      - 'tp6-docker/**'
+      - '!tp6-docker/docs/**'
+
+permissions:
+  contents: read
+
+jobs:
+  reception:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: tp6-docker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Préparer l'environnement et le modèle
+        run: |
+          python -m pip install -r requirements-dev.txt
+          cp .env.example .env
+          python -m src.train
+      - name: Tests API et conformité
+        run: python -m pytest -q | tee pytest.txt
+      - name: Test de réception Docker Compose
+        run: python scripts/smoke_test.py | tee smoke-test.txt
+      - name: Comparer les tailles des images API
+        run: |
+          docker build -f etapes/Dockerfile.v2 -t sentiment-api:v2 .
+          docker image inspect --format '{{join .RepoTags ", "}} {{.Size}} octets' \
+            sentiment-api:v2 sentiment-api:tp6 | tee image-sizes.txt
+      - name: Vérifier le profil MLflow
+        run: |
+          test "$(docker compose config --services | sort)" = $'api\nui'
+          docker compose --profile tracking up -d mlflow
+          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused \
+            --output /dev/null --write-out 'MLflow : HTTP %{http_code}\n' http://127.0.0.1:5000/ \
+            | tee tracking.txt
+          docker compose --profile tracking down
+          docker volume inspect --format '{{.Name}}' sentiment-app_mlflow-data | tee -a tracking.txt
+      - name: Arrêter les services
+        if: always()
+        run: docker compose --profile tracking down
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tp6-resultats
+          path: |
+            tp6-docker/pytest.txt
+            tp6-docker/smoke-test.txt
+            tp6-docker/image-sizes.txt
+            tp6-docker/tracking.txt

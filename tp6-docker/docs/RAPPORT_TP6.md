@@ -3,7 +3,7 @@
 Binôme : **Ishak Lamzouri** (@inazuma2004) et **Ismail Amrani** (@Amaranix), groupe 3   Date : **30/11/2026**
 
 Poste : Windows 11, Docker 29.1.3, Docker Compose v2.40.3, image de base `python:3.12-slim`.
-Dossier : `tp6-docker/` du dépôt des TP, branche `tp6-docker`, tag `tp6`.
+Dossier : `tp6-docker/` du dépôt SentimentApp, tag `tp6`.
 
 **Point de départ.** Le dépôt du TP5 (MLflow et DVC) n'avait pas d'API ; le kit attend `api/main.py`,
 `api/model.py` et `models/model.joblib`. Nous avons donc écrit l'API minimale attendue (`GET /health`,
@@ -28,11 +28,13 @@ négatif (« lamentable », « déçu » absents de son vocabulaire).
 | Temps de build v2 à froid (s) | **48,2 s** | T5 |
 | Temps de build v2 après modification de api/main.py (s) | **2,1 s**, installation marquée `CACHED` | T5 |
 | Temps de build v2 après modification de requirements.txt (s) | **47,4 s** (installation refaite) | T5 |
-| Taille de l'image v3 (multi-étapes) | construite en **51 s** ; taille non relevée (voir difficultés) | T7 |
+| Taille de l'image v3 (multi-étapes) | construite en **51 s** sous Windows. **133 391 806 octets** sur GitHub Actions (voir la comparaison ci-dessous) | T7 |
 
 Notre contexte sans `.dockerignore` est petit (130 kB) parce que notre environnement virtuel n'est
 pas dans le dossier du TP : il est dans `../tp5-mlflow-dvc/.venv`. Le défaut de la v1 est quand même
 visible : `ls -a /app` dans l'image montre `.env` et le modèle.
+
+Sur le même [runner Linux de validation](https://github.com/Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3/actions/runs/46483460053), la taille de contenu rapportée par `docker image inspect` est de **129 461 101 octets** pour v2 et **133 391 806 octets** pour v3. La mesure Windows de 557 Mo est la colonne `DISK USAGE`, qui inclut l’espace occupé localement.
 
 **Conteneur lancé à la main (T6)**, avec `-v <dossier models>:/models:ro` :
 
@@ -61,13 +63,40 @@ Tests automatiques (`pytest -q`, depuis `tp6-docker/`) :
 25 passed in 5.45s
 ```
 
-`python scripts/smoke_test.py` : **pas encore exécuté**. Le démon Docker a cessé de répondre juste après
-la construction de la v3 (voir difficultés). La pile Compose est écrite et validée par les tests de
-conformité ; la sortie du test de réception sera ajoutée ici dès que Docker répondra.
+La construction de la pile sous Windows a saturé le disque après la relance de Docker Desktop. Nous avons exécuté la réception avec un moteur Docker Linux dans [GitHub Actions](https://github.com/Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3/actions/runs/46483460053). La suite de conformité y a donné `25 passed, 1 warning in 2.11s`.
 
-```
-(à compléter avec la sortie de python scripts/smoke_test.py)
-```
+Sortie complète de `python scripts/smoke_test.py` :
+
+~~~text
+== Test de réception TP6 ==
+1) Démarrage : docker compose up -d --wait --wait-timeout 180 --build
+  [OK    ] docker compose up --wait (services healthy)
+2) API
+  [OK    ] GET /health répond 200 (code 200)
+  [OK    ] le modèle est chargé ({"status":"ok","model_loaded":true})
+  [OK    ] POST /predict avis positif ({"label":"positif","confidence":0.5801})
+  [OK    ] POST /predict avis négatif ({"label":"negatif","confidence":0.6531})
+  [OK    ] POST /predict texte vide refusé (422) (code 422)
+3) Interface
+  [OK    ] Streamlit répond (/_stcore/health) (code 200)
+4) Hygiène de l'image
+  [OK    ] l'API ne tourne pas en root (uid 10001)
+  [OK    ] aucun .env dans l'image
+
+5) Arrêt : docker compose down
+
+Résultat : 9/9 vérifications réussies
+~~~
+
+Les services API et Streamlit répondent sur leurs contrôles de santé. L’API tourne avec l’UID 10001. Le test vérifie l’absence de `.env` dans `/app`. Le Dockerfile final copie le code de l’API et l’environnement Python construit dans la première étape.
+
+**Profil `tracking` (T11).** Sans profil, Compose liste seulement `api` et `ui`. Avec le profil activé, MLflow répond HTTP 200. Le volume nommé persiste après `docker compose --profile tracking down`.
+
+~~~text
+MLflow : HTTP 200
+sentiment-app_mlflow-data
+~~~
+
 
 ## 3. Réponses aux questions
 
@@ -86,13 +115,7 @@ conformité ; la sortie du test de réception sera ajoutée ici dès que Docker 
    (b) Dans le conteneur `ui`, `localhost` désigne le conteneur de l'interface. Compose met les services
    sur le réseau `backend` et les rend joignables par leur nom : `http://api:8000`.
 
-3. **Multi-étapes.** La v2 fait 557 Mo ; la v3 n'a pas pu être pesée (Docker bloqué). L'essentiel de
-   l'image vient des dépendances, pas du code : la seule couche `pip install` pèse 373 Mo (scikit-learn,
-   SciPy, NumPy), contre 147 kB pour notre code. Comme ces paquets sont des roues précompilées, la
-   première étape n'installe aucun compilateur : il n'y a rien à laisser derrière, et la v3 ne peut pas être
-   nettement plus petite. Les deux étapes réduisent fortement la taille quand la construction a besoin
-   d'outils lourds qui ne servent pas à l'exécution : `gcc` et les en-têtes pour compiler une dépendance
-   sans roue, ou Node.js pour construire une interface web.
+3. **Multi-étapes.** Sur le même runner Linux, v3 représente 133,39 Mo de contenu Docker, contre 129,46 Mo pour v2, soit environ 3 % de plus. La couche d’installation des dépendances pesait 373 Mo sur disque lors des mesures Windows. Les roues de scikit-learn, SciPy et NumPy fournissent déjà du code compilé. Les deux étapes sont particulièrement utiles quand la construction nécessite un compilateur, des en-têtes ou des outils comme Node.js. L’image finale peut se limiter alors aux fichiers nécessaires à l’exécution.
 
 4. **Modèle.** Avantages du volume : on change de modèle sans reconstruire ni republier l'image (une seule
    image pour plusieurs modèles) ; l'image reste petite et ne contient pas un artefact qui ne relève pas de
@@ -116,8 +139,8 @@ conformité ; la sortie du test de réception sera ajoutée ici dès que Docker 
 | `KeyError: 'confidence'` dans `tests/test_api.py` | pytest importait le paquet `api` du TP 1 à la racine du dépôt (`pytest.ini` avec `pythonpath = .`) | `pytest.ini` propre au dossier `tp6-docker/` |
 | L'avis positif du test de réception classé `neutre` (0,41) | modèle 3 classes du TP5, la classe neutre domine | modèle binaire positif/négatif, même pipeline que le TP5 (`src/train.py`, F1 0,911) |
 | `docker compose up` impossible sur le port 8501 | le port est occupé par l'interface d'un autre projet | `UI_PORT=8502` dans `.env` : configuration changée sans toucher l'image (O4) |
-| `docker image ls` et `docker version` ne répondent plus (délai dépassé) après la construction de la v3 | disque presque plein (3,5 Go libres sur C:) : le disque virtuel de Docker a grossi avec les images v1, v2 et v3 | pas de nettoyage des images (décision du binôme) ; T8 à T12 à relancer après redémarrage de Docker Desktop |
-| `docker image prune -f` non exécuté | images d'autres projets à conserver | anciennes images gardées |
+| `docker image ls` et `docker version` ne répondent plus (délai dépassé) après la construction de la v3 | disque presque plein (3,5 Go libres sur C:) : le disque virtuel de Docker a grossi avec les images v1, v2 et v3 | Docker Desktop relancé. La construction locale a de nouveau saturé C:. Réception exécutée sur GitHub Actions. Seul le cache de téléchargement de pip a été vidé sur le poste |
+| Requête MLflow lors de la première validation : `curl: (56) Recv failure: Connection reset by peer` | service encore en démarrage | contrôle HTTP relancé pendant le démarrage du service |
 
 ## 5. Extension (facultative)
 

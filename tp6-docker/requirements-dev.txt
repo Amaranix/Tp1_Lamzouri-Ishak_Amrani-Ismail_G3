@@ -1,0 +1,6 @@
+# Développement et tests (pas dans l'image)
+-r requirements.txt
+pandas
+pyyaml
+pytest
+httpx==0.28.1

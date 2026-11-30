@@ -43,9 +43,12 @@ jobs:
         run: |
           test "$(docker compose config --services | sort)" = $'api\nui'
           docker compose --profile tracking up -d mlflow
-          curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-connrefused \
-            --output /dev/null --write-out 'MLflow : HTTP %{http_code}\n' http://127.0.0.1:5000/ \
-            | tee tracking.txt
+          if ! curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors \
+            --max-time 5 --output /dev/null --write-out 'MLflow : HTTP %{http_code}\n' \
+            http://127.0.0.1:5000/ | tee tracking.txt; then
+            docker compose --profile tracking logs mlflow
+            exit 1
+          fi
           docker compose --profile tracking down
           docker volume inspect --format '{{.Name}}' sentiment-app_mlflow-data | tee -a tracking.txt
       - name: Arrêter les services

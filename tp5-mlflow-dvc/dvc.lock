@@ -31,19 +31,19 @@ stages:
       nfiles: 2
     - path: src/train.py
       hash: md5
-      md5: d235d8ab75c6a7fa3cf6f554351a42a5
-      size: 4241
+      md5: 6dc10cdf659c02306da928e4a4a6b548
+      size: 4141
     params:
       params.yaml:
         train.min_df: 2
-        train.ngram_max: 2
+        train.ngram_max: 1
         train.seed: 42
     outs:
     - path: models/metrics.json
       hash: md5
-      md5: 8d9866de10760b6719a47a0d9b8d677f
+      md5: 23af97fb9277a7acddcd77a7ea77bdbd
       size: 26
     - path: models/sentiment.joblib
       hash: md5
-      md5: 8c0a8f01f37be782059e29bc47f7f73e
-      size: 12148
+      md5: da6091f26d70a060994bdb0c2711a0dd
+      size: 4529

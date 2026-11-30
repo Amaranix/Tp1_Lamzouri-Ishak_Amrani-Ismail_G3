@@ -10,9 +10,11 @@ Ce dépôt grandit chaque semaine ; la semaine 1 met en place le cadrage et l'en
 | 1 — Cadrage | [Énoncé](TP1-ENONCE.md) · [Fiches du binôme](docs/cadrage/) |
 | 2 — Entraînement et évaluation | [Énoncé](TP2-ENONCE.md) · [Bilan](docs/semaine2.md) |
 | 3 — API de prédiction | [Énoncé](TP3-ENONCE.md) · [Bilan](docs/semaine3.md) |
-| 4 — Packaging et qualité logicielle | [Énoncé](TP4-ENONCE.md) · [Paquet Python](README-PAQUET.md) |
+| 4 — Tests et qualité logicielle | [Énoncé](TP4-ENONCE.md) · [Bilan des tests et de l’abstention](docs/semaine4.md) · [Paquet Python](README-PAQUET.md) |
 | 5 — MLflow et DVC | [Projet et reproduction](tp5-mlflow-dvc/) · [Formulaire complété](tp5-mlflow-dvc/docs/TP5_Lamzouri_Ishak_G3.pdf) |
 | 6 — Docker Compose | [Projet](tp6-docker/) · [Rapport](tp6-docker/docs/RAPPORT_TP6.md) |
+
+[Bilan de l’interface Streamlit](docs/semaine5.md) · [Journal du binôme](docs/journal-tp1-tp6.md)
 
 ## Démarrage rapide
 

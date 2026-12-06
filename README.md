@@ -10,11 +10,11 @@ Ce dépôt grandit chaque semaine ; la semaine 1 met en place le cadrage et l'en
 | 1 — Cadrage | [Énoncé](TP1-ENONCE.md) · [Fiches du binôme](docs/cadrage/) |
 | 2 — Entraînement et évaluation | [Énoncé](TP2-ENONCE.md) · [Bilan](docs/semaine2.md) |
 | 3 — API de prédiction | [Énoncé](TP3-ENONCE.md) · [Bilan](docs/semaine3.md) |
-| 4 — Tests et qualité logicielle | [Énoncé](TP4-ENONCE.md) · [Bilan des tests et de l’abstention](docs/semaine4.md) · [Paquet Python](README-PAQUET.md) |
-| 5 — MLflow et DVC | [Projet et reproduction](tp5-mlflow-dvc/) · [Formulaire complété](tp5-mlflow-dvc/docs/TP5_Lamzouri_Ishak_G3.pdf) |
-| 6 — Docker Compose | [Projet](tp6-docker/) · [Rapport](tp6-docker/docs/RAPPORT_TP6.md) |
+| 4 — Tests et qualité logicielle | [Énoncé](TP4-ENONCE.md) · [Bilan des tests et de l’abstention](docs/semaine4.md) · [Paquet Python](README-PAQUET.md) · [Installateur Windows](installateur/) ([release `v1.0.0`](https://github.com/Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3/releases/tag/v1.0.0)) |
+| 5 — MLflow et DVC | [Projet et reproduction](tp5-mlflow-dvc/) · [Réponses](tp5-mlflow-dvc/REPONSES.md) · [Formulaire complété](tp5-mlflow-dvc/docs/TP5_Lamzouri_Ishak_G3.pdf) · étiquette `tp5` |
+| 6 — Docker Compose | [Projet](tp6-docker/) · [Rapport](tp6-docker/docs/RAPPORT_TP6.md) · étiquette `tp6` |
 
-[Bilan de l’interface Streamlit](docs/semaine5.md) · [Journal du binôme](docs/journal-tp1-tp6.md)
+[Bilan de l’interface Streamlit](docs/semaine5.md) · [Bilan du paquet](docs/semaine6.md) · [Journal du binôme](docs/journal-tp1-tp6.md)
 
 **[Compte rendu final du binôme (tous les TP)](docs/compte-rendu.md)** · Lamzouri Ishak
 ([@inazuma2004](https://github.com/inazuma2004)) et Amrani Ismail ([@Amaranix](https://github.com/Amaranix)),

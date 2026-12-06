@@ -1,0 +1,7 @@
+# Bonus TP6 : image autonome, le modèle est embarqué et l'API démarre sans aucun volume.
+# Le .dockerignore exclut models/ du contexte principal (on le garde) : le modèle arrive par un
+# second contexte nommé, auquel ce .dockerignore ne s'applique pas.
+#   docker build -f Dockerfile.autonome --build-context modele=./models -t sentiment-api:autonome .
+#   docker run -p 8002:8000 sentiment-api:autonome
+FROM sentiment-api:tp6
+COPY --from=modele --chown=appuser:appuser model.joblib /models/model.joblib

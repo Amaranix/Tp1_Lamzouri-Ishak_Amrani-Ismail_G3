@@ -142,9 +142,52 @@ sentiment-app_mlflow-data
 | `docker image ls` et `docker version` ne répondent plus (délai dépassé) après la construction de la v3 | disque presque plein (3,5 Go libres sur C:) : le disque virtuel de Docker a grossi avec les images v1, v2 et v3 | Docker Desktop relancé. La construction locale a de nouveau saturé C:. Réception exécutée sur GitHub Actions. Seul le cache de téléchargement de pip a été vidé sur le poste |
 | Requête MLflow lors de la première validation : `curl: (56) Recv failure: Connection reset by peer` | service encore en démarrage | contrôle HTTP relancé pendant le démarrage du service |
 
-## 5. Extension (facultative)
+## 5. Extension (facultative) : image autonome
 
-Non réalisée.
+Réalisée le 06/12/2026 : [`Dockerfile.autonome`](../Dockerfile.autonome) part de `sentiment-api:tp6` et
+**embarque** le modèle, qui appartient à `appuser`.
+
+**Première tentative**, une copie directe dans le Dockerfile :
+
+```dockerfile
+FROM sentiment-api:tp6
+COPY --chown=appuser:appuser models/model.joblib /models/model.joblib
+```
+
+```
+ERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref …: "/models/model.joblib": not found
+```
+
+Cause : notre `.dockerignore` exclut `models/`. Le fichier existe sur le disque, mais il n'est jamais
+envoyé au moteur Docker, si bien que `COPY` ne le trouve pas dans le contexte.
+
+**Correction, sans retirer `models/` du `.dockerignore`** : le modèle arrive par un **second contexte de
+construction nommé**. Le `.dockerignore` ne s'applique qu'au contexte principal (`.`), qui reste
+aussi petit et propre qu'avant.
+
+```dockerfile
+FROM sentiment-api:tp6
+COPY --from=modele --chown=appuser:appuser model.joblib /models/model.joblib
+```
+
+```powershell
+docker build -f Dockerfile.autonome --build-context modele=./models -t sentiment-api:autonome .
+docker run -d --name autonome -p 8002:8000 sentiment-api:autonome      # aucun -v
+```
+
+Vérification, sans aucun volume (`docker inspect` : 0 montage) :
+
+```
+{"status":"ok","model_loaded":true}                       GET  /health
+{"label":"negatif","confidence":0.6531}                   POST /predict « Service client lamentable je suis très déçu »
+-rwxr-xr-x 1 appuser appuser 7492 … /models/model.joblib  docker exec autonome ls -l /models/model.joblib
+uid=10001(appuser) gid=10001(appuser)                     docker exec autonome id
+health=healthy volumes=0                                  docker inspect autonome
+```
+
+L'image ne prend que 7,5 ko de plus que `sentiment-api:tp6`. Elle illustre le cas de production
+décrit à la question 4 : une image immuable qui démarre seule, au prix d'une reconstruction à
+chaque nouveau modèle.
 
 ## 6. Répartition du travail
 

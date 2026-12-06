@@ -131,9 +131,11 @@ chiffres. C'est l'équivalent de `requirements.lock` pour les données et les mo
 ![Comparaison des trois essais dans mlflow ui](docs/captures/01-comparaison-essais.png)
 
 **(b) Registre** : le modèle `sentiment`, version 1, alias `champion`, issu du run `tfidf-logreg-ngram1`
-(capture prise juste après la promotion). L'exercice bonus (`mlflow run . -e promote`) a ensuite
-enregistré une version 2 du **même** run, et l'alias `champion` l'a suivie : le registre en compte donc
-deux aujourd'hui, toutes deux issues du run `832c5c3a…`.
+(capture du 06/12/2026). L'exercice bonus (`mlflow run . -e promote`) avait enregistré une version 2 du
+**même** run, et l'alias `champion` l'avait suivie. Une deuxième version d'un modèle identique n'apporte
+rien, et le livrable attend une seule version : le 06/12, nous avons reposé l'alias sur la version 1
+(`set_registered_model_alias`) puis supprimé la version 2 (`delete_model_version`).
+`predict.py --registre` répond toujours `positif` sur « Le film est excellent, je recommande. ».
 
 ![Registre MLflow : sentiment, alias champion](docs/captures/03-registre.png)
 

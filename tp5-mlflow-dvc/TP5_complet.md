@@ -398,7 +398,8 @@ Sortie attendue : `F1 macro (test) : 0.7693 | run MLflow : <identifiant>`.
 > **Notre exécution (étape 10, bonus).** `mlflow run . -e train -P ngram_max=3 --experiment-name sentiment-app
 > --env-manager local` : `F1 macro (test) : 0.7693`, run `206977d4…`, nommé `rambunctious-bat-251` par MLflow.
 > **Exercice bonus fait :** point d'entrée `promote` ajouté dans `MLproject`. `mlflow run . -e promote ...` a
-> créé la version 2 du modèle `sentiment` (même run n = 1), et l'alias `champion` l'a suivie.
+> créé la version 2 du modèle `sentiment` (même run n = 1), et l'alias `champion` l'a suivie. Le 06/12, l'alias
+> a été reposé sur la version 1 et la version 2 supprimée : le registre garde une seule version.
 >
 > **Effet de bord observé.** `mlflow run` ne passe pas par DVC : il a remplacé `models/sentiment.joblib` et
 > `models/metrics.json` par ceux du modèle n = 3, et `dvc status` signalait `changed outs`. Retour à l'état

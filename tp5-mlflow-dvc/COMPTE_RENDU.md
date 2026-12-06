@@ -40,7 +40,7 @@ flowchart LR
     end
     subgraph MLflow["MLflow (mlflow.db + mlruns/)"]
         runs["Expérience sentiment-app<br/>runs : params, f1_macro, metrics.json"]
-        reg["Registre : sentiment<br/>v1, v2 + alias @champion"]
+        reg["Registre : sentiment<br/>v1 + alias @champion"]
     end
     ptr -. désigne .-> cache
     cache <--> remote
@@ -271,7 +271,8 @@ Les tests créent chacun une base MLflow temporaire (`tmp_path`) : ils ne touche
 
 `mlflow run . -e train -P ngram_max=3 --experiment-name sentiment-app --env-manager local` a créé un run
 (F1 0,7693) nommé automatiquement `rambunctious-bat-251`. `mlflow run . -e promote` a créé la **version 2** du
-modèle, et l'alias `champion` l'a suivie sans changement de code client.
+modèle, et l'alias `champion` l'a suivie sans changement de code client. Cette version 2 du même run a
+ensuite été supprimée (06/12/2026) pour revenir à une seule version, alias `champion`.
 
 Mais `mlflow run` ne connaît pas DVC. Il a écrasé `models/sentiment.joblib` et `metrics.json`, et `dvc status`
 indiquait ensuite `changed outs`. Retour à l'état commité :

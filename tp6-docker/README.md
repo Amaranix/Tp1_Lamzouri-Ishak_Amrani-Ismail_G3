@@ -20,3 +20,14 @@ python scripts/smoke_test.py
 Le test démarre l’API et Streamlit, exécute les neuf vérifications, puis arrête la pile. Le modèle est généré dans `models/model.joblib`. Si un autre service occupe le port 8000 ou 8501, ajustez `API_PORT` ou `UI_PORT` dans le fichier local `.env`.
 
 Pour utiliser l’application, lancez `docker compose up -d --wait` et ouvrez `http://localhost:8501` avec les ports par défaut. Pour démarrer aussi MLflow, lancez `docker compose --profile tracking up -d`. Arrêtez la pile avec `docker compose --profile tracking down`.
+
+## Bonus : image autonome
+
+`Dockerfile.autonome` embarque le modèle : l'image démarre sans volume. Le modèle passe par un second
+contexte de construction, car le `.dockerignore` exclut `models/` du contexte principal.
+
+~~~powershell
+docker compose build api
+docker build -f Dockerfile.autonome --build-context modele=./models -t sentiment-api:autonome .
+docker run -p 8002:8000 sentiment-api:autonome
+~~~

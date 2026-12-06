@@ -1,204 +1,285 @@
-# Compte rendu global des TP1 à TP3
+# Compte rendu final : sentiment-app, de la fiche de cadrage au conteneur
 
-**Binôme :** Lamzouri Ishak ([@inazuma2004](https://github.com/inazuma2004)) et Amrani Ismail ([@Amaranix](https://github.com/Amaranix))  
-**Dépôt :** [https://github.com/Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3](https://github.com/Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3)  
-**Date :** 12/10/2026  
+| | |
+| --- | --- |
+| **Module** | Développement et déploiement d'applications intelligentes |
+| **Enseignant** | A. Larhlimi |
+| **Binôme (groupe 3, IAD)** | **Lamzouri Ishak** ([@inazuma2004](https://github.com/inazuma2004)) · **Amrani Ismail** ([@Amaranix](https://github.com/Amaranix)) |
+| **Dépôt** | [Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3](https://github.com/Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3) |
+| **Version remise** | étiquette `compte-rendu-final`, 06/12/2026 |
+| **Périmètre** | tous les TP du module, du cadrage (TP1) au déploiement Docker Compose (30/11/2026) |
+
+La première version de ce document (TP1 à TP3, étiquette `compte-rendu`, 12/10/2026) reste
+consultable dans l'historique. Celle-ci la remplace : elle couvre tout le projet et corrige deux
+chiffres qui ne correspondaient plus au modèle versionné (voir la section 6, point 7).
+
+**Les séances, dans l'ordre.** TP1 cadrage · TP2 modèle · TP3 API · TP4 tests et seuil
+d'abstention · TP5 interface Streamlit · TP6 paquet installable · TP MLflow et DVC (dossier
+[`tp5-mlflow-dvc/`](../tp5-mlflow-dvc/)) · TP Docker Compose (dossier [`tp6-docker/`](../tp6-docker/)).
+Les deux derniers portent les numéros 5 et 6 du manuel de cours, d'où les noms de dossiers.
 
 ---
 
 ## 1. Le besoin et son cadrage
 
-Une équipe de relation client reçoit quotidiennement des milliers d'avis d'utilisateurs et les traite historiquement selon une file d'attente séquentielle (premier arrivé, premier servi). Ce mode de fonctionnement pénalise fortement les clients insatisfaits dont les réclamations critiques restent sans réponse pendant plusieurs heures ou jours. L'objectif est de concevoir un système automatisé capable d'identifier et de faire remonter immédiatement les avis négatifs en tête de file afin de prioriser l'intervention des conseillers.
+Une équipe de relation client traite ses avis dans l'ordre d'arrivée. Un client furieux attend
+donc autant qu'un client ravi. Le besoin (cas 3) : **faire remonter les avis négatifs en tête de
+file**. Nous avons comparé trois approches pendant le TP1 (fiches dans [`docs/cadrage/`](cadrage/)) :
+des règles métier (cas 1), une recherche documentaire (cas 2) et l'apprentissage supervisé (cas 3).
+Les critères du cours ont tranché pour un classifieur supervisé, et chacun a joué un rôle précis :
 
-Pour répondre au **Cas 3 (Priorisation des avis négatifs)**, nous avons retenu l'approche par **Machine Learning supervisé (classification de texte binaire)**. Ce choix est rigoureusement justifié par les critères de la grille de cadrage :
-- **(a) Données étiquetées disponibles :** L'entreprise possède déjà des historiques massifs d'avis clients accompagnés de notes en étoiles (1 et 2 étoiles pour le pôle négatif, 4 et 5 étoiles pour le pôle positif). Les labels sont donc intrinsèquement disponibles sans surcoût d'annotation manuelle.
-- **(c) Coût par requête et volumétrie :** Face à un flux continu de milliers de commentaires par jour, un modèle statistique classique (TF-IDF combiné à une régression logistique) possède un temps d'inférence de l'ordre de la milliseconde et un coût computationnel négligeable sur CPU, contrairement à un appel API répété vers un grand modèle de langage génératif (LLM) qui serait coûteux et lent.
-- **(d) Conséquence modérée d'une erreur :** Une erreur de classification (par exemple un avis négatif classé temporairement comme positif) ne détruit aucune donnée : l'avis reste présent dans la file générale et sera traité dans le flux habituel. L'impact reste donc tout à fait acceptable pour le métier, d'autant plus qu'un arbitrage avec validation humaine est prévu pour les avis litigieux.
-- **(b) Vérifiabilité :** Bien qu'un modèle statistique produise des scores continus plutôt que des règles déterministes, la précision et le rappel sont directement mesurables sur un jeu de test de référence, et les coefficients des n-grammes permettent d'auditer l'influence des mots-clés prépondérants.
+- **(a) des données étiquetées existent.** Les avis notés en étoiles portent leur étiquette : une
+  ou deux étoiles pour négatif, quatre ou cinq pour positif. Sans ce critère, il aurait fallu payer
+  une annotation, et des règles auraient été plus raisonnables.
+- **(b) le résultat se vérifie.** Un classifieur se mesure sur un jeu de test tenu à l'écart (F1,
+  rappel, matrice de confusion), et ses coefficients disent quels mots ont pesé. C'est ce qui nous a
+  permis, au TP4, de montrer où le modèle se trompe (section 4) plutôt que de l'affirmer.
+- **(c) le coût par requête est faible.** Des milliers d'avis par jour rendent un grand modèle de
+  langage hors budget. TF-IDF et une régression logistique répondent en quelques millisecondes sur
+  un processeur ordinaire, sans GPU ni service payant.
+- **(d) une erreur coûte peu.** Un avis négatif mal classé ne disparaît pas : il reste dans la file
+  normale. Ce critère justifie aussi le seuil d'abstention (section 5) : quand le modèle hésite, un
+  humain décide.
 
----
+Critère d'acceptation fixé au cadrage : **F1 macro ≥ 0,85** sur le jeu de test, avec une attention
+particulière au rappel des avis négatifs, ceux que le métier veut voir en premier.
 
 ## 2. L'architecture du dépôt
 
-L'organisation du dépôt `sentiment-app` a été pensée pour garantir la séparation stricte des responsabilités, la reproductibilité de l'environnement et l'hygiène du versionnement Git :
+Le dépôt a grandi à chaque séance sans rien jeter : le code du TP2 est encore appelé par l'API du
+TP3, testé au TP4, affiché au TP5 et empaqueté au TP6.
 
 ```text
 sentiment-app/
-├── .github/workflows/       # Intégration continue (GitHub Actions vérifiant les tests)
-├── data/                    # Jeux de données (fichiers d'exemples et de démonstration)
-├── models/                  # Métriques versionnées (metrics.json) et modèles sérialisés
-├── src/                     # Logique cœur : génération, entraînement, évaluation, prédiction
-├── ui/                      # Interface utilisateur Streamlit et modules utilitaires purs
-├── tests/                   # Suite de tests automatisés pytest (45 tests unitaires et d'intégration)
-├── docs/                    # Documentation, fiches de cadrage et compte rendu
-├── scripts/                 # Scripts utilitaires de configuration et de vérification d'environnement
-├── requirements.txt         # Dépendances Python figées
-└── .gitignore               # Filtrage des artefacts lourds et des environnements locaux
+├── src/               # TP2 : make_demo, train, evaluate ; TP4 : courbe_seuil, bilan_jeu_or
+├── api/               # TP3 : FastAPI, /health et /predict ; contrat /v1 protégé par clé
+├── tests/             # TP1 à TP6 : 120 tests (environnement, modèle, API, limites, paquet)
+├── ui/                # TP5 : interface Streamlit, client HTTP séparé de l'affichage
+├── sentiment_app/     # TP6 : paquet installable, commande « sentiment »
+├── data/              # jeux d'essai versionnés : jeu d'or, avis d'exemple, échantillon
+├── models/            # metrics.json versionné ; sentiment.joblib ignoré par Git
+├── docs/              # fiches de cadrage, bilans par semaine, journal, ce compte rendu
+├── tp5-mlflow-dvc/    # TP MLflow et DVC : suivi des essais, registre, pipeline reproductible
+├── tp6-docker/        # TP Docker : image en deux étapes, pile api + ui (+ mlflow en option)
+└── .github/workflows/ # CI : Ruff, mypy, pytest et couverture ; réception Docker Compose
 ```
 
-### Politique de versionnement : versionné vs non versionné
+**Ce qui est versionné, ce qui ne l'est pas, et pourquoi.** Git garde ce qu'un humain écrit et
+relit : le code, les tests, la configuration (`requirements.txt`, `pyproject.toml`, `params.yaml`,
+`dvc.yaml`), la documentation et **`models/metrics.json`**. Il ne garde pas ce qui se régénère ni
+ce qui est secret : `.venv/`, les caches, `.env`, `data/demo_reviews.csv` (recréé par
+`python src/make_demo.py`) et **`models/sentiment.joblib`**.
 
-Dans ce projet, une distinction fondamentale est établie entre ce qui est versionné dans Git et ce qui en est strictement exclu :
-- **Ce qui est versionné :** Le code source (`src/`, `ui/`, `scripts/`), la configuration des tests (`tests/`, `pytest.ini`), la documentation métier (`docs/cadrage/`, `docs/compte-rendu.md`), les dépendances (`requirements.txt`), ainsi que le fichier de métriques `models/metrics.json`.
-- **Ce qui n'est PAS versionné :** L'environnement virtuel (`.venv/`), les caches (`__pycache__/`, `.pytest_cache/`), les données volumineuses ou temporaires (`data/demo_reviews.csv`), et surtout le fichier de modèle binaire (`models/sentiment.joblib`).
+- `metrics.json` pèse quelques centaines d'octets, se lit dans un diff et sert de **contrat** :
+  la CI vérifie que le F1 versionné dépasse 0,85 sans jamais charger le modèle, et l'historique Git
+  montre l'évolution de la qualité commit après commit.
+- `sentiment.joblib` est un binaire dérivé : Git ne sait pas en montrer les différences, et chaque
+  réentraînement ajouterait une copie complète à l'historique. Il se régénère en une commande
+  (`python src/train.py`). Enfin, joblib s'appuie sur pickle : charger un fichier de modèle exécute
+  du code, et ne doit donc concerner que des fichiers produits par notre propre pipeline.
 
-### Pourquoi `models/metrics.json` est-il dans Git alors que `models/sentiment.joblib` ne l'est pas ?
-
-Cette séparation repose sur un principe clé de l'ingénierie logicielle et du MLOps :
-1. **Un binaire lourd se régénère par commande :** Le modèle sérialisé `sentiment.joblib` pèse plusieurs mégaoctets (voire gigaoctets à grande échelle) et change à chaque réentraînement. Git n'est pas conçu pour stocker des fichiers binaires dont chaque modification recrée un blob complet, ce qui gonflerait l'historique du dépôt. De plus, `sentiment.joblib` est un artefact dérivé déterministe : il peut être régénéré à tout moment en exécutant simplement `python src/train.py`.
-2. **La métrique est un contrat de performance léger et traçable :** `models/metrics.json` est un fichier texte au format JSON de quelques octets. Il enregistre la date, la volumétrie d'apprentissage, et les scores de performance obtenus ($F_1$ macro, exactitude, rappel). Versionner ce fichier permet à l'intégration continue (GitHub Actions) de valider la conformité du modèle (par exemple vérifier que le score $F_1$ dépasse le seuil contractuel de 0,85) **sans jamais avoir besoin de télécharger ni d'exécuter le modèle lourd sur le runner CI**. Cela permet également de suivre l'évolution historique des performances du modèle directement dans l'historique des commits.
-
----
+Au TP MLflow et DVC, nous avons appliqué la même logique aux données : Git suit le pointeur
+`data/demo_reviews.csv.dvc` (empreinte MD5 et taille), et le fichier lui-même va dans le cache et
+dans le stockage distant de DVC. Au TP Docker, la même frontière a été tracée une troisième fois,
+dans `.dockerignore` : ni `.env` ni le modèle ne doivent entrer dans l'image.
 
 ## 3. Le modèle
 
-### Pipeline et stratégie de découpage
+**Données.** Le jeu de démonstration (`src/make_demo.py`, graine fixe) compte 290 avis, 145
+positifs et 145 négatifs : 80 nettement positifs, 80 nettement négatifs, et 130 avis volontairement
+difficiles (100 mitigés, dont le sentiment est celui de la conclusion, et 30 neutres rattachés à la
+classe la plus proche). Au TP2, nous avons aussi
+entraîné le même pipeline sur 20 000 avis Allociné pour vérifier qu'il tenait à l'échelle.
 
-Le modèle repose sur un `Pipeline` scikit-learn unifié encapsulant deux étapes :
-1. **Vectorisation TF-IDF (`TfidfVectorizer`) :** Extraction de n-grammes de mots (unigrammes et bigrammes : `ngram_range=(1, 2)`), avec suppression des termes n'apparaissant qu'une seule fois (`min_df=2`) et mise à l'échelle sous-linéaire des fréquences (`sublinear_tf=True`).
-2. **Classification par Régression Logistique (`LogisticRegression`) :** Modèle linéaire avec régularisation, équilibrage automatique des poids des classes (`class_weight="balanced"`), tolérance de 1000 itérations maximales et graine pseudo-aléatoire fixée (`random_state=42`).
+**Découpage avant vectorisation.** `train_test_split` sépare 80 % d'entraînement et 20 % de test,
+stratifié, avec la graine 42, **avant** toute transformation. Le vocabulaire et les poids IDF sont
+ensuite appris sur la seule partie d'entraînement. Si l'on vectorisait les 290 avis avant de
+découper, les mots propres au test entreraient dans le vocabulaire : le test aurait fui dans
+l'entraînement et le score serait optimiste.
 
-**Règle méthodologique cruciale :** Le découpage en jeu d'entraînement et jeu de test (`train_test_split`, proportion 80% / 20%, stratifié sur les classes) est exécuté **strictement avant** la vectorisation TF-IDF. Vectoriser le corpus complet avant découpage provoquerait une fuite de données (*data leakage*) où le vocabulaire et les fréquences inverses de documents du jeu de test influenceraient l'apprentissage, faussant la réalité des métriques.
+**Pipeline.** `TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True)` puis
+`LogisticRegression(class_weight="balanced", max_iter=1000, random_state=42)`, sauvegardés
+ensemble dans un seul `Pipeline` : l'API applique ainsi exactement la transformation apprise.
 
-### Résultats chiffrés réels
+**Résultats.**
 
-Les mesures obtenues sur notre environnement reflètent fidèlement les exécutions de `src/train.py` et `src/evaluate.py` :
+| Jeu | Entraînement / test | Vocabulaire | F1 macro | Exactitude | Rappel négatif | Source |
+| --- | --- | --- | --- | --- | --- | --- |
+| Démonstration (modèle versionné) | 232 / 58 | 316 termes | **0,879** | 0,879 | **0,931** | `models/metrics.json` du 09/11/2026 |
+| Allociné | 16 000 / 4 000 | 149 529 termes | 0,9205 | 0,9205 | 0,911 | notre exécution du TP2, 12/10/2026 |
 
-| Jeu | Avis totaux | Vocabulaire (termes) | $F_1$ macro | Exactitude (*Accuracy*) | Rappel négatif |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Démonstration (`demo_reviews.csv`)** | 290 | 316 | **0,879** | 0,879 | 0,931 |
-| **Allociné (20 000 avis)** | 20 000 | 149 529 | **0,920** | 0,920 | 0,911 |
+Le modèle servi par l'API, l'interface et le jeu d'or est celui du jeu de démonstration : c'est lui
+que décrit `metrics.json`. Les deux dépassent le seuil de 0,85.
 
-*Note sur notre fichier `models/metrics.json` actuel :* Après exécution de `python src/train.py --allocine`, le fichier versionné indique une source Allociné avec 16 000 avis d'entraînement, 4 000 avis de test, un $F_1$ macro de 0,9205, une exactitude de 0,9205 et un rappel sur la classe négative de 0,9113, validant amplement le seuil cible de 0,85 fixé dans le cahier des charges.
+![Matrice de confusion du modèle versionné](images/matrice_confusion.png)
 
-### Matrices de confusion
+**Lecture de la matrice** (58 avis de test, `python src/evaluate.py`) : 27 négatifs sur 29 sont
+retrouvés, d'où un rappel négatif de 0,931, la qualité qui compte pour le métier. Les erreurs sont
+dissymétriques : seulement 2 négatifs passent pour positifs, mais 5 positifs sont pris pour des
+négatifs. `class_weight="balanced"` et des avis mitigés dont la moitié négative pèse lourd poussent le
+modèle à voir du négatif au moindre doute. Pour une file prioritaire, c'est la bonne erreur : un avis
+positif remonté par erreur coûte une lecture, un avis négatif manqué coûte un client.
 
-![Matrices de confusion Allociné et Démonstration](captures/matrice_confusion.png)
+**Suivi des expériences (TP MLflow et DVC).** Sur la version à trois classes du kit
+(`tp5-mlflow-dvc/`), chaque entraînement est devenu un run MLflow :
 
-#### 1. Matrice sur le jeu Allociné (test de 4 000 avis) :
-```text
-                 Prédiction :
-                 negative    positive
-Vérité: negative     1860         181
-        positive      137        1822
-```
-- **Ligne 1 (Vérité négative, 2 041 avis) :** 1 860 vrais négatifs correctement interceptés. Seuls 181 avis négatifs ont été classés à tort comme positifs (faux positifs du modèle, soit 8,9% d'échappement). Le rappel négatif atteint ainsi **91,1%**, ce qui satisfait directement l'exigence métier de capture des insatisfactions.
-- **Ligne 2 (Vérité positive, 1 959 avis) :** 1 822 vrais positifs correctement détectés, et 137 avis positifs classés par erreur comme négatifs (faux négatifs).
+| n-grammes | Vocabulaire | F1 macro | Erreurs sur 73 | Run MLflow |
+| --- | --- | --- | --- | --- |
+| 1 | 65 termes | **0,8445** | 10 | `832c5c3a…` |
+| 2 (référence) | 222 termes | 0,8368 | 11 | `c06d5380…` |
+| 3 | 472 termes | 0,7693 | 15 | `2ab11787…` |
 
-#### 2. Matrice sur le jeu Démonstration (test de 58 avis) :
-Évalué avec le modèle entraîné sur Allociné :
-```text
-                 Prédiction :
-                 negative    positive
-Vérité: negative       26           3
-        positive       15          14
-```
-Sur ce jeu synthétique comportant 100 avis mitigés complexes, le modèle réussit à intercepter 26 des 29 avis négatifs (rappel de 89,7%), mais surévalue la négativité sur 15 avis positifs présentant des formulations mitigées.
-
----
+Ajouter des n-grammes n'aide pas sur 217 avis d'entraînement : à n = 3, il y a deux fois plus de
+termes que d'avis, et le modèle apprend des tournures exactes. L'écart entre n = 1 et n = 2 tient à
+**un seul** avis : il n'est pas significatif. Le meilleur run a été promu dans le registre MLflow sous
+l'alias `champion`. Avec un seuil de promotion relevé à 0,85, le script refuse la promotion et
+renvoie le code 1 : une CI s'arrêterait avant le déploiement.
 
 ## 4. L'analyse des erreurs
 
-### Typologie et mécanisme fondamental d'échec
+**Les 7 erreurs du jeu de test sont toutes des avis mitigés construits en deux temps** : une première
+moitié d'un signe, un connecteur (« sauf que ensuite », « avant que », « puis », « mais finalement »),
+puis une conclusion de l'autre signe. Trois exemples tirés de nos données :
 
-L'inspection détaillée des prédictions erronées révèle que la quasi-totalité des erreurs survient sur les **avis mitigés ou formulés avec des retournements rhétoriques**.
+| Vérité → prédiction (score) | Avis |
+| --- | --- |
+| positif → négatif (0,64) | « Commande jamais reçue et remboursement en attente au début, sauf que ensuite je recommande sans hésiter. » |
+| négatif → positif (0,69) | « Service impeccable et livraison en avance les premiers jours, avant que notice incompréhensible et pièces manquantes. » |
+| positif → négatif (0,57) | « Se casse au bout de deux utilisations à la livraison, mais finalement excellent rapport qualité prix. » |
 
-Le mécanisme technique à l'origine de cette faiblesse est inhérent à l'architecture du **sac de mots (*Bag of Words*) et du TF-IDF** :
-- **L'absence de prise en compte de l'ordre syntaxique et temporel :** Le sac de mots agrège les fréquences de termes sans conserver la chronologie de la phrase.
-- **La structure bipartite des avis mitigés :** Dans la réalité des avis clients, un utilisateur commence souvent par exposer un constat négatif avant d'exprimer sa satisfaction finale, ou inversement (« *X au début, mais finalement Y* »). La vérité de l'avis réside presque toujours dans la conclusion finale (après la conjonction de coordination ou d'opposition). Or, le modèle additionne indistinctement les poids des termes positifs et négatifs des deux moitiés du texte.
+**Le mécanisme.** TF-IDF est un sac de mots : il compte les termes et oublie leur ordre. Le modèle
+additionne donc le poids de « jamais reçue » et « remboursement » avec celui de « recommande », sans
+savoir que la conclusion, placée après le connecteur, porte le vrai verdict. Les bigrammes ne
+suffisent pas : « sauf que » est un bigramme, mais rien ne lui donne le pouvoir d'inverser ce qui
+précède. Quand la première moitié contient les mots les plus marqués du corpus (« cassé », « jamais
+reçue », « impeccable »), elle gagne.
 
-### Exemples tirés directement de nos données d'évaluation
+**Ce que le seuil corrige déjà.** Cinq des sept erreurs ont un score entre 0,53 et 0,57 : le modèle
+hésitait, et l'abstention (section 5) les envoie à un humain. Les deux erreurs restantes (0,64 et
+0,69) sont des erreurs **sûres d'elles** : aucun seuil raisonnable ne les rattrape.
 
-1. **Exemple 1 : Faux négatif (Vérité = Positive, Prédit = Negative)**
-   > *Texte :* `Taille trop petite et retour payant au déballage, sauf que ensuite produit conforme à la description, très satisfait.`
-   - *Analyse :* Le texte contient une forte densité lexicale négative en première partie (*« trop petite »*, *« retour payant »*). Même si la conclusion affirme *« très satisfait »*, la somme des contributions TF-IDF des termes péjoratifs l'emporte, conduisant le modèle linéaire à prédire à tort la classe négative.
+**Le jeu d'or le confirme.** Sur les 20 avis écrits à la main (`python src/bilan_jeu_or.py`) : 11
+justes, 8 abstentions et 1 erreur franche, déclarée en `xfail(strict=True)` : « réactif, aimable et
+merci » sont absents du vocabulaire, et seul « service client » est reconnu, un terme vu surtout
+dans des avis négatifs. Les abstentions frappent l'ironie (« Super, la boîte était vide », 0,57) et
+les avis mitigés (« Bon produit, mais le service après-vente est décevant », 0,55).
 
-2. **Exemple 2 : Faux négatif (Vérité = Positive, Prédit = Negative)**
-   > *Texte :* `Produit cassé à l'arrivée sur le papier, mais finalement excellent rapport qualité prix.`
-   - *Analyse :* Le terme choc *« cassé »* génère un score négatif très élevé. Le modèle ne comprend pas que la locution *« mais finalement »* annule l'impact du premier segment au profit de *« excellent rapport qualité prix »*.
+**Ce qu'il faudrait pour les corriger.** Un modèle qui lit l'ordre des mots : un encodeur contextuel
+pour le français (CamemBERT, ou un modèle de phrases multilingue), entraîné sur des avis mitigés
+étiquetés par leur conclusion. Plus modestement, une classe « mitigé » explicite plutôt qu'un
+binaire forcé. Les deux coûtent plus cher (critère c) et demandent de nouvelles étiquettes (critère
+a) : à notre échelle, le seuil d'abstention est le meilleur rapport qualité-prix.
 
-3. **Exemple 3 : Faux positif (Vérité = Negative, Prédit = Positive)**
-   > *Texte :* `Service impeccable et livraison en avance les premiers jours, avant que notice incompréhensible et pièces manquantes.`
-   - *Analyse :* La première proposition fait pencher la balance vers le positif (*« impeccable »*, *« livraison en avance »*), masquant la déception finale liée aux pièces manquantes.
+## 5. L'interface, le seuil d'incertitude et la mise en service
 
-### Ce qu'il faudrait pour corriger ces erreurs
+**Le seuil.** Sous une confiance de **0,60**, l'API ne tranche pas : elle répond `INDETERMINE`, et
+l'interface affiche « Je ne sais pas : à faire vérifier par un humain ». Mesure sur les 58 avis de test
+(`python src/courbe_seuil.py`) :
 
-Pour résoudre ces confusions structurelles, il faudrait employer une architecture capable de modéliser les dépendances séquentielles et l'attention contextuelle :
-- Utiliser un modèle de langage pré-entraîné contextuel basé sur les Transformers (par exemple `CamemBERT` ou un modèle d'embeddings sentence-transformers spécialisé pour le français).
-- Ces modèles prennent en compte la position relative des tokens et accordent une attention prioritaire aux clauses subordonnées introduites par des marqueurs discursifs (*« mais »*, *« cependant »*, *« finalement »*).
-- **Pourquoi ce n'était pas le sujet de cette séance :** L'objectif pédagogique était d'établir une chaîne de déploiement complète, frugale, robuste et testable de bout en bout. Un modèle TF-IDF + Logistic Regression s'entraîne en quelques secondes, s'exécute instantanément sur n'importe quel CPU sans carte graphique GPU et permet de cerner avec précision les compromis MLOps et métier.
+| Seuil | Avis traités seuls | Exactitude sur ces avis | Erreurs | Vers un humain |
+| --- | --- | --- | --- | --- |
+| 0,50 | 58 (100 %) | 87,9 % | 7 | 0 |
+| 0,55 | 47 (81 %) | 91,5 % | 4 | 11 |
+| **0,60** | **42 (72 %)** | **95,2 %** | **2** | **16 (28 %)** |
+| 0,70 | 37 (64 %) | 100 % | 0 | 21 |
+| 0,80 | 13 (22 %) | 100 % | 0 | 45 |
 
----
+![Effet du seuil d'abstention](images/courbe_seuil.png)
 
-## 5. L'interface et le seuil d'incertitude
+**L'arbitrage.** À 0,60, on évite **5 des 7 erreurs** au prix de 16 avis sur 58 relus par un agent,
+soit un peu plus d'un sur quatre. Monter à 0,70 supprime les deux dernières erreurs, mais envoie 21
+avis en relecture et n'automatise plus que 64 % du flux. Ces deux erreurs sont des erreurs sûres
+d'elles (section 4) : pour les rattraper, il faudrait faire relire presque tout. Nous avons donc gardé
+0,60, le point où chaque avis relu en plus évite encore une erreur. Une limite : ce seuil a été choisi
+en regardant les 58 avis qui servent aussi à le mesurer. Une validation séparée donnerait un chiffre
+moins optimiste.
 
-### Implémentation du seuil d'incertitude
+![L'interface sur un texte inconnu](images/interface_abstention.png)
 
-![Interface visuelle Streamlit](captures/interface_streamlit.png)
+**L'interface (TP5)** est un client de l'API : `ui/client.py` envoie les requêtes et traduit chaque
+code d'erreur en message, et `ui/app.py` ne fait qu'afficher. Elle n'importe jamais le modèle : un
+réentraînement ne la touche pas. Elle traite aussi un fichier CSV entier et compte les avis à relire.
 
-Pour compenser les faiblesses du modèle linéaire sur les avis ambigus sans bloquer la chaîne de traitement, nous avons introduit un mécanisme d'abstention dans l'API (`api/model.py` via la constante `SEUIL_ABSTENTION = 0.60`) répercuté dans l'interface (`ui/client.py` via le verdict `INDETERMINE`).
-Lorsqu'un avis obtient une probabilité maximale prédite inférieure à ce seuil (c'est-à-dire que le modèle hésite avec une confiance comprise entre 50% et 60%), son statut passe automatiquement à **« Je ne sais pas : à faire vérifier par un humain »** au lieu d'imposer un label binaire tranché.
+**De la machine du développeur à n'importe quelle machine.**
 
-### Analyse de l'arbitrage métier et impact chiffré
+- **API (TP3).** FastAPI, entrées validées par Pydantic (texte vide ou trop long : 422). Le modèle
+  est chargé au démarrage : sans lui, l'API refuse de démarrer plutôt que de répondre 503.
+- **Contrat `/v1`.** Clé d'API, rôles `client` et `admin`, et un format d'erreur stable. La CI
+  mesurait **97,83 %** de couverture de `api/` au TP4.
+- **Paquet (TP6).** Une roue `sentiment_app-1.0.0-py3-none-any.whl` (étiquette `v1.0.0`) qui
+  embarque le modèle, et une commande `sentiment`. `tests/test_paquet.py` vérifie le paquet
+  installé, le modèle embarqué dans la roue et le code de retour de la commande ;
+  `scripts/verifier_livrable.py` contrôle le livrable.
+- **Docker.** Une image de l'API en deux étapes, sous un utilisateur non root, avec un `HEALTHCHECK` :
 
-Sur notre jeu de test de démonstration (58 avis), nous avons mesuré l'impact de différents seuils sur le volume d'avis réorientés vers une relecture humaine :
+  | Version de l'image | Taille | Reconstruction après une modification du code |
+  | --- | --- | --- |
+  | v1 | 707 Mo | 57,8 s |
+  | v2 | 557 Mo | 2,1 s, grâce à l'ordre des couches |
 
-| Seuil de confiance | Avis renvoyés « à vérifier » | Pourcentage du flux | Rôle opérationnel |
-| :---: | :---: | :---: | :--- |
-| **0,50** | 0 avis | 0,0 % | Décision aveugle : risque maximal d'erreur non détectée |
-| **0,60 (Seuil retenu)** | **22 avis** | **37,9 %** | **Compromis optimal : sécurise les avis litigieux tout en automatisant 62,1% du flux** |
-| **0,70** | 42 avis | 72,4 % | Trop strict : surcharge intenable pour l'équipe support |
-| **0,75** | 47 avis | 81,0 % | Quasi-totalité du flux renvoyée aux humains |
-| **0,80** | 51 avis | 87,9 % | Automatisation quasi nulle |
-
-### Justification métier pour l'équipe Relation Client
-
-Le seuil de **0,60** représente l'arbitrage idéal entre productivité et sécurité client :
-1. **Désengorgement massif :** Plus de 60% des avis (ceux dont la tonalité est évidente, par exemple « Super produit » ou « Arnaque totale ») sont classés avec une confiance supérieure à 60% et traités de manière 100% autonome.
-2. **File prioritaire fiabilisée :** Les 37,9% d'avis litigieux (avis mitigés avec retournements) sont signalés en jaune sous l'étiquette « à vérifier ». Un agent du support client peut les inspecter en un clic, évitant ainsi qu'un client très insatisfait ne soit classé par inadvertance comme satisfait.
-3. **Alignement avec la fiche de cadrage :** Dans la fiche du Cas 3, le critère (d) spécifie qu'une validation humaine supervisée est prévue pour mitiger les risques d'erreur. Le seuil de 0,60 matérialise exactement cet engagement.
-
----
+  La pile Compose (`api` et `ui`, MLflow en profil facultatif) passe le test de réception
+  **9/9** sur GitHub Actions, et les tests de conformité donnent **25 passed**.
 
 ## 6. Ce qui a échoué
 
-Conformément à la réalité du développement logiciel et du travail d'équipe, plusieurs obstacles techniques ont été rencontrés et surmontés :
+1. **Python 3.13 et des roues absentes (TP1).** `pyarrow` et `shap`, figés dans l'ancien fichier
+   de verrouillage, n'avaient pas de roue pour Python 3.13 sous Windows : l'installation partait en
+   compilation et échouait. Nous avons gardé les dépendances utiles et refait l'environnement.
+2. **18 erreurs au lieu de 7 (TP2).** `src/evaluate.py` évaluait le modèle Allociné, présent sur le
+   disque, sur les avis de démonstration : son vocabulaire de cinéma n'y était pas adapté. Les 7
+   erreurs de l'énoncé concernent le modèle entraîné sur la démonstration ; nous avons réentraîné.
+3. **Collecte des tests interrompue (TP4).** `import hypothesis` sans protection bloquait
+   `pytest --collect-only`. Nous avons remplacé l'import par `pytest.importorskip("hypothesis")`.
+4. **La commande `sentiment` hors du dépôt (TP6).** `FileNotFoundError` sur le modèle, et un
+   `sys.path` bricolé dans `api/model.py`. Corrigé par la variable `SENTIMENT_MODELE` et par un
+   import direct du paquet.
+5. **MLflow et DVC sous Windows.** Git Bash a réécrit `/tmp/dvc-remote` en un chemin propre à notre
+   poste, inscrit dans `.dvc/config` : corrigé avec `MSYS_NO_PATHCONV=1`. Le `.gitignore` du kit
+   ignorait aussi `metrics.json`, et `dvc exp show` affichait `!` au lieu de la référence : corrigé
+   par `models/*` et `!models/metrics.json`. Enfin, `mlflow run` réécrivait les sorties sans passer
+   par DVC, ce que `dvc status` a signalé.
+6. **Docker.** Le modèle à trois classes du TP5 répondait « neutre » à l'avis positif du test de
+   réception. Nous servons donc un modèle positif/négatif, issu du même pipeline (F1 0,911). Puis
+   le disque s'est rempli pendant les constructions et Docker Desktop a cessé de répondre : la
+   réception complète (9/9) a été faite sur un moteur Linux dans GitHub Actions.
+7. **Notre propre compte rendu.** La version d'octobre citait le F1 d'Allociné (0,9205) comme celui
+   de `metrics.json`, et un tableau de seuil calculé avec l'ancien modèle (22 avis à relire à 0,60).
+   En relançant les scripts pour cette version, nous avons constaté l'écart et corrigé les deux.
 
-1. **Incompatibilité binaire sous Windows avec Python 3.13 :**
-   - *Problème :* Lors de l'installation initiale des dépendances complètes via `requirements.txt` sous Python 3.13, la compilation de packages comme `pyarrow` et `shap` a échoué en boucle avec l'erreur `ModuleNotFoundError: No module named 'pkg_resources'`.
-   - *Résolution :* Nous avons diagnostiqué que les versions figées de ces bibliothèques dans l'ancien fichier de lock ne disposaient pas de wheels précompilés pour Python 3.13 sous Windows. Nous avons assaini l'environnement virtuel avec l'option `--system-site-packages` et installé les dépendances compatibles (Streamlit, scikit-learn, joblib, pandas, fastapi, pytest), permettant de valider l'ensemble des 45 tests.
-2. **Le test `test_virtualenv_active` en échec lors de l'exécution globale :**
-   - *Problème :* Lancer `pytest` directement via l'interpréteur système global provoquait l'échec de la vérification d'isolation (`AssertionError: pytest doit tourner dans le venv`).
-   - *Résolution :* Configuration rigoureuse du point d'entrée pour cibler le binaire de l'environnement virtuel (`.\.venv\Scripts\python.exe -m pytest`), garantissant une exécution propre avec 100% de tests verts (45 passed).
-3. **Confusion initiale sur l'évaluation du modèle Allociné sur les données de démo :**
-   - *Problème :* En lançant `src/evaluate.py` après avoir entraîné le modèle Allociné, nous avons constaté 18 erreurs au lieu des 7 erreurs mentionnées dans le guide du TP2.
-   - *Résolution :* En analysant le code source de `src/evaluate.py`, nous avons compris que sans argument, le script évalue le modèle présent sur le disque contre `data/demo_reviews.csv`. Les 7 erreurs correspondaient au modèle entraîné *sur* les démos, tandis que le modèle Allociné possède un vocabulaire cinématographique différent, d'où 18 erreurs sur les démos mais un excellent score sur son propre jeu de test (318 erreurs sur 4 000 avis, soit 92% d'exactitude via `python src/evaluate.py --allocine`).
-4. **Échec de collecte Pytest sur `tests/test_limites.py` avec `python -m pytest --collect-only -q` :**
-   - *Problème :* Lors de l'exécution de la commande de collecte rapide demandée par l'enseignant (`python -m pytest --collect-only -q`), l'importation directe de `hypothesis` sans isolation provoquait une erreur d'importation (`ModuleNotFoundError: No module named 'hypothesis'`), bloquant prématurément la découverte à 84 tests avec 1 erreur.
-   - *Résolution :* Nous avons protégé le module via `pytest.importorskip("hypothesis")` (conformément au pattern de `test_interface.py`) et harmonisé l'environnement. La commande de découverte ré-exécutée recense désormais avec succès **100 tests collectés sans la moindre erreur (100 tests en 3.13s)**.
+## 7. Ce que nous ferions autrement
 
----
-
-## 7. Ce que vous feriez autrement
-
-Avec le recul de ces trois séances et dans le contexte d'une équipe industrielle dotée de moyens de production :
-
-1. **Transition vers des représentations sémantiques contextualisées :** Nous remplacerions le pipeline TF-IDF par un encodeur de phrases léger (tel que `Sentence-BERT` ou `CamemBERT-base`) afin de résoudre définitivement le problème des avis mitigés et de la négation inversée.
-2. **Classification multi-classes avec classe « neutre / mitigé » explicite :** Plutôt que de forcer une classification binaire (positive vs negative) accompagnée d'un seuil d'incertitude heuristique, nous ajouterions une classe « mitigé » explicite pour refléter fidèlement la réalité des avis 3 étoiles.
-3. **Conteneurisation Docker complète :** Pour éliminer les disparités d'environnement entre postes Windows et environnements Linux (CI ou serveurs de production), nous encapsulerions l'API et l'interface Streamlit dans des conteneurs Docker légers orchestrés par Docker Compose.
-4. **Monitoring en continu du drift (MLOps) :** Nous mettrions en place un suivi statistique de la dérive des données (*data drift*) et de la dérive du concept (*concept drift*) avec un outil comme Evidently AI pour détecter si le vocabulaire des clients change au cours du temps.
-
----
+- **Fixer le jeu de validation dès le TP2.** Le seuil, comme le choix des n-grammes, a été réglé sur
+  le jeu qui sert aussi à mesurer. Nous séparerions entraînement, validation et test dès le départ.
+- **Un seul modèle de référence, décrit par un seul fichier.** L'écart entre Allociné, la
+  démonstration, la version à trois classes et le modèle Docker nous a coûté du temps et une erreur
+  de chiffres. Un registre MLflow dès le TP2 l'aurait évité.
+- **Avec une vraie équipe :** des avis réels étiquetés par leur conclusion, un encodeur contextuel
+  comparé au TF-IDF sur la même validation, une surveillance de la dérive du vocabulaire, et un
+  hébergement de l'image par la CI.
 
 ## 8. Répartition du travail
 
-| Membre | Ce qu'il a pris en charge |
-| :--- | :--- |
-| **Lamzouri Ishak** | Initialisation du dépôt Git, configuration de l'environnement virtuel, rédaction des fiches de cadrage (Cas 1 et Cas 2), intégration du kit TP2 (scripts d'entraînement et d'évaluation), entraînement sur le jeu Allociné et validation des métriques de performance. |
-| **Amrani Ismail** | Rédaction de la fiche de cadrage Cas 3, conception de l'API REST (TP3) et du client Streamlit (TP5), analyse de la sensibilité du seuil d'abstention, validation de la suite complète des 97 tests automatisés (95 passed, 2 xfailed) et co-rédaction du compte rendu global. |
+| Membre | Contributions principales |
+| --- | --- |
+| **Lamzouri Ishak** (@inazuma2004) | Dépôt et CI, fiches des cas 1 et 2, entraînement et évaluation (TP2), API (TP3), tests aux limites et seuil (TP4), client Streamlit (TP5), paquet `sentiment_app` (TP6). Exécution du TP MLflow et DVC et du TP Docker sur son poste ; rédaction de ce compte rendu. |
+| **Amrani Ismail** (@Amaranix) | Fiche du cas 3, essais de l'API (T15 à T20), tests d'intégration et couverture (TP4), évaluation du lot d'avis (TP5), compatibilité et tests du paquet (TP6). Recette de chaque TP sur son propre poste ; relecture et fusion des pull requests. Commits Compose et rapport du TP Docker. |
 
----
+Les deux membres ont commité à chaque TP ; le détail, contrôle par contrôle, est dans
+[`docs/journal-tp1-tp6.md`](journal-tp1-tp6.md).
+
+## Reproduire les chiffres
+
+```bash
+python src/make_demo.py && python src/train.py   # models/sentiment.joblib et metrics.json
+python src/evaluate.py                           # F1 0,879, matrice, 7 erreurs
+python src/courbe_seuil.py                       # tableau de la section 5
+python src/bilan_jeu_or.py                       # 11 justes, 8 abstentions, 1 erreur
+python -m pytest -q                              # 120 passed, 2 skipped, 1 xfailed
+python scripts/figures_compte_rendu.py           # les deux figures de docs/images/
+```
 
 ## Outils d'aide à la rédaction
 
-Nous avons utilisé l'assistant d'IA Antigravity pour nous aider à structurer la mise en page Markdown, extraire les statistiques exactes issues des scripts d'évaluation et synthétiser les analyses techniques. Tous les chiffres, matrices de confusion et analyses de code ont été rigoureusement vérifiés par nos soins sur le terminal de notre environnement local.
+Nous avons utilisé des assistants d'IA (Antigravity pour la version d'octobre, Claude Code pour
+celle-ci) pour structurer le texte et écrire le script des figures. Chaque chiffre a été relevé par
+nos soins en relançant les scripts ci-dessus sur le modèle versionné, le 06/12/2026.

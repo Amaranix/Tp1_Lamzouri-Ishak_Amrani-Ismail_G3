@@ -6,7 +6,7 @@
 
 Ce compte rendu explique ce que nous avons fait, ce que nous avons observé et ce que nous avons dû
 corriger pour que le TP fonctionne sur un poste Windows. Les réponses courtes aux questions sont dans
-[`RAPPORT.md`](RAPPORT.md). Le déroulé du prof, complété par nos sorties réelles, est dans
+[`REPONSES.md`](REPONSES.md). Le déroulé du prof, complété par nos sorties réelles, est dans
 [`TP5_complet.md`](TP5_complet.md).
 
 ---
@@ -211,10 +211,10 @@ est décevant » → neutre, avec 0,582 contre 0,334 pour négatif). Piste d'am�
    ignoré en entier. Après le commit, `dvc exp show` affiche bien la ligne de la branche à 0,8368 et la ligne
    `workspace` à 0,7693 (question 10).
 
-Captures de l'interface MLflow : la liste des runs (`docs/captures/01-runs.png`), le détail du run n = 1 avec ses
+Captures de l'interface MLflow : la comparaison des trois essais (`docs/captures/01-comparaison-essais.png`), le détail du run n = 1 avec ses
 paramètres et sa métrique (`02-run-ngram1.png`), et le registre (`03-registre.png`).
 
-![Les runs de l'expérience sentiment-app](docs/captures/01-runs.png)
+![Comparaison des trois essais](docs/captures/01-comparaison-essais.png)
 
 ### 3.5 Promotion et registre
 

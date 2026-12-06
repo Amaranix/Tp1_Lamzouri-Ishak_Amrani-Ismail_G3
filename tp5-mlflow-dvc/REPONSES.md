@@ -1,6 +1,12 @@
-# TP 5 : MLflow et DVC, rapport
+# TP 5 : MLflow, MLOps et DVC, réponses
 
-**Binôme :** Ishak Lamzouri, Ismail Amrani (groupe 3) · **Date :** 23/11/2026
+**Binôme :** Lamzouri Ishak ([@inazuma2004](https://github.com/inazuma2004)) et Amrani Ismail
+([@Amaranix](https://github.com/Amaranix)), groupe 3 · **Enseignant :** A. Larhlimi ·
+**Exécution :** 23/11/2026, complétée le 06/12/2026 · **Étiquette :** `tp5`
+
+Ce fichier s'appelait `RAPPORT.md` dans l'énoncé du TP5 ; il porte le nom demandé par la liste des
+livrables (`livrable.md`) : `REPONSES.md`.
+
 **Poste :** Windows 11, Python 3.13.9, MLflow 3.18.0, DVC 3.67.1, scikit-learn 1.9.1
 **Compte rendu détaillé :** [`COMPTE_RENDU.md`](COMPTE_RENDU.md) · **déroulé rempli :** [`TP5_complet.md`](TP5_complet.md)
 
@@ -94,7 +100,47 @@ données, code, paramètres et sorties, avec leur empreinte. `MLproject` ne sait
 `git checkout models/metrics.json` pour revenir à la référence. `MLproject` ne remplace donc pas
 `dvc.yaml`.
 
-## 3. Sortie de `pytest -q`
+## 3. Questions de réflexion du rappel (`TP5_rappel_MLflow_MLOps_DVC.md`)
+
+| Question du rappel | Réponse |
+|---|---|
+| 1. Pourquoi `ngram_max = 3` ne gagne pas, pourquoi `n = 1` est le meilleur | question 2 ci-dessus |
+| 2. `deps`, `params`, `outs`, `metrics` ; modifier `src/train.py` | question 8 ci-dessus |
+| 3. Étapes rejouées après `min_df` | question 9 ci-dessus |
+| 4. Les lignes de `dvc exp show` | question 10 ci-dessus |
+| 6. Charger `models:/sentiment@champion` | question 4 ci-dessus |
+| 7. Rôle de `promote.min_f1`, échec de la CI | questions 5 ci-dessus et section 5 ci-dessous |
+
+**Q5 du rappel. Pourquoi committer `dvc.lock` avec `dvc.yaml` ?** `dvc.yaml` décrit le pipeline :
+quelles étapes, avec quelles dépendances et quels paramètres. `dvc.lock` enregistre ce qu'a donné la
+dernière exécution : l'empreinte MD5 de chaque dépendance, la valeur de chaque paramètre et l'empreinte
+de chaque sortie. Notre `dvc.lock` fige par exemple `train.ngram_max: 2`, `min_df: 2` et les empreintes
+de `data/prepared` et de `models/sentiment.joblib`. Commités ensemble, ils permettent à un collègue
+de faire `dvc pull`, qui récupère exactement ces sorties dans le stockage distant, puis `dvc repro`,
+qui répond `Data and pipelines are up to date.`, et d'obtenir le même F1 (0,8368) sans réentraîner.
+S'il ne récupère que `dvc.yaml`, DVC ne connaît aucune exécution de référence : `dvc pull` ne sait pas
+quelles versions des sorties télécharger, et `dvc repro` relance tout le pipeline. Le résultat
+dépend alors de son poste et de ses versions de bibliothèques, et rien ne prouve qu'il retrouve nos
+chiffres. C'est l'équivalent de `requirements.lock` pour les données et les modèles.
+
+## 4. Captures de `mlflow ui`
+
+**(a) Comparaison des trois essais** : seul `ngram_range` varie (1-1, 1-2, 1-3) ; `min_df = 2` et
+`seed = 42` sont identiques ; `f1_macro` vaut 0,845, 0,837 et 0,769.
+
+![Comparaison des trois essais dans mlflow ui](docs/captures/01-comparaison-essais.png)
+
+**(b) Registre** : le modèle `sentiment`, version 1, alias `champion`, issu du run `tfidf-logreg-ngram1`
+(capture prise juste après la promotion). L'exercice bonus (`mlflow run . -e promote`) a ensuite
+enregistré une version 2 du **même** run, et l'alias `champion` l'a suivie : le registre en compte donc
+deux aujourd'hui, toutes deux issues du run `832c5c3a…`.
+
+![Registre MLflow : sentiment, alias champion](docs/captures/03-registre.png)
+
+Le détail d'un run (paramètres, métrique, modèle enregistré) est dans
+[`docs/captures/02-run-ngram1.png`](docs/captures/02-run-ngram1.png).
+
+## 5. Sortie de `pytest -q`
 
 ```
 ..................................                                       [100%]
@@ -104,7 +150,7 @@ données, code, paramètres et sorties, avec leur empreinte. `MLproject` ne sait
 Les 30 tests fournis passent, ainsi que 4 tests ajoutés : `ngram_max` 0 et -1 refusés (exercice 1),
 graine du run lue dans `params.yaml` (exercice 2), point d'entrée `promote` (exercice bonus).
 
-## 4. Seuil `min_f1`
+## 6. Seuil `min_f1`
 
 Nous gardons **0,80**. Le modèle naïf fait 0,23 et nos trois essais vont de 0,77 à 0,84. 0,80 écarte
 le modèle à trigrammes (0,7693) et accepte les deux autres, avec une marge de 3 à 4 erreurs sur

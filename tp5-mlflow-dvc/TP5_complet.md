@@ -5,7 +5,7 @@
 > **« Notre exécution »** donne ce que nous avons réellement tapé et obtenu, sur le poste d'Ishak
 > (Windows 11, Git Bash, Python 3.13.9, MLflow 3.18.0, DVC 3.67.1, scikit-learn 1.9.1).
 > Le code est dans ce dossier `tp5-mlflow-dvc/` du dépôt des TP, sur la branche `tp5-mlflow-dvc`.
-> Réponses aux questions : [`RAPPORT.md`](RAPPORT.md). Compte rendu détaillé, schémas et
+> Réponses aux questions : [`REPONSES.md`](REPONSES.md). Compte rendu détaillé, schémas et
 > incompatibilités : [`COMPTE_RENDU.md`](COMPTE_RENDU.md).
 
 Projet fil rouge : `sentiment-app`. Ce document réunit le déroulé du TP, les commandes et les explications. Il indique aussi, pour chaque opération, où elle est présentée dans les autres ressources du cours et où se trouve le code.
@@ -444,7 +444,7 @@ Remettez un dépôt Git contenant :
 - [x] 1. Un commit par étape sur la branche `tp5-mlflow-dvc` : projet initial, initialisation de DVC, données,
   stockage distant (et sa correction), pipeline, `metrics.json` suivi, exercices et tests, documents.
 - [x] 2. `dvc.yaml`, `dvc.lock`, `params.yaml`, `data/demo_reviews.csv.dvc`.
-- [x] 3. [`RAPPORT.md`](RAPPORT.md) : tableau des trois essais avec les identifiants de run, questions 1 à 10 et
+- [x] 3. [`REPONSES.md`](REPONSES.md) (le `RAPPORT.md` de l'énoncé, renommé selon `livrable.md`) : tableau des trois essais avec les identifiants de run, questions 1 à 10 et
   bonus, sortie de `pytest -q` (34 passed), justification de `min_f1 = 0,80`.
 - [x] 4. [`COMPTE_RENDU.md`](COMPTE_RENDU.md) : compte rendu complet, schémas (architecture, pipeline, cycle de
   promotion), configurations ajoutées pour les incompatibilités Windows et MLflow 3.18, captures dans

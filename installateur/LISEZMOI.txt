@@ -1,0 +1,20 @@
+sentiment-app - classifieur de sentiment d'avis clients en français
+====================================================================
+
+Cette application contient son propre Python : aucune installation de Python
+n'est nécessaire.
+
+Utilisation (dans un NOUVEAU terminal, cmd ou PowerShell) :
+
+    sentiment "Livraison rapide, très satisfait"
+    sentiment --json "Colis abîmé, service client injoignable"
+    sentiment --version
+    sentiment --help
+
+Résultat : une étiquette (positive / negative) et une confiance.
+Un texte vide est refusé : « erreur : texte vide », code de retour 2.
+
+Si « sentiment » est introuvable juste après l'installation, fermez le
+terminal et ouvrez-en un nouveau (le PATH est lu à l'ouverture).
+
+Désinstallation : Paramètres > Applications > sentiment-app > Désinstaller.

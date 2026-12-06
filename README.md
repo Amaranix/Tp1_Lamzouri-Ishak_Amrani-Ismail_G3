@@ -16,6 +16,10 @@ Ce dépôt grandit chaque semaine ; la semaine 1 met en place le cadrage et l'en
 
 [Bilan de l’interface Streamlit](docs/semaine5.md) · [Journal du binôme](docs/journal-tp1-tp6.md)
 
+**[Compte rendu final du binôme (tous les TP)](docs/compte-rendu.md)** · Lamzouri Ishak
+([@inazuma2004](https://github.com/inazuma2004)) et Amrani Ismail ([@Amaranix](https://github.com/Amaranix)),
+groupe 3 · étiquette `compte-rendu-final`
+
 ## Démarrage rapide
 
 ```bash

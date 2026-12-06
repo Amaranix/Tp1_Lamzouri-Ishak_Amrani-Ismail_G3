@@ -60,7 +60,8 @@ sentiment-app/
 ├── models/            # metrics.json versionné ; sentiment.joblib ignoré par Git
 ├── docs/              # fiches de cadrage, bilans par semaine, journal, ce compte rendu
 ├── tp5-mlflow-dvc/    # TP MLflow et DVC : suivi des essais, registre, pipeline reproductible
-├── tp6-docker/        # TP Docker : image en deux étapes, pile api + ui (+ mlflow en option)
+├── tp6-docker/        # TP Docker : image en deux étapes, pile api + ui (+ mlflow), image autonome
+├── installateur/      # scripts de l'installateur Windows ; setup.exe joint à la release v1.0.0
 └── .github/workflows/ # CI : Ruff, mypy, pytest et couverture ; réception Docker Compose
 ```
 
@@ -131,8 +132,10 @@ positif remonté par erreur coûte une lecture, un avis négatif manqué coûte 
 
 Ajouter des n-grammes n'aide pas sur 217 avis d'entraînement : à n = 3, il y a deux fois plus de
 termes que d'avis, et le modèle apprend des tournures exactes. L'écart entre n = 1 et n = 2 tient à
-**un seul** avis : il n'est pas significatif. Le meilleur run a été promu dans le registre MLflow sous
-l'alias `champion`. Avec un seuil de promotion relevé à 0,85, le script refuse la promotion et
+**un seul** avis : il n'est pas significatif. Le meilleur run (n = 1) a été promu dans le registre MLflow :
+une seule version du modèle `sentiment`, sous l'alias `champion`. Les réponses aux questions et les
+deux captures de `mlflow ui` (comparaison des essais, registre) sont dans
+[`tp5-mlflow-dvc/REPONSES.md`](../tp5-mlflow-dvc/REPONSES.md). Avec un seuil de promotion relevé à 0,85, le script refuse la promotion et
 renvoie le code 1 : une CI s'arrêterait avant le déploiement.
 
 ## 4. L'analyse des erreurs
@@ -209,7 +212,10 @@ réentraînement ne la touche pas. Elle traite aussi un fichier CSV entier et co
 - **Paquet (TP6).** Une roue `sentiment_app-1.0.0-py3-none-any.whl` (étiquette `v1.0.0`) qui
   embarque le modèle, et une commande `sentiment`. `tests/test_paquet.py` vérifie le paquet
   installé, le modèle embarqué dans la roue et le code de retour de la commande ;
-  `scripts/verifier_livrable.py` contrôle le livrable.
+  `scripts/verifier_livrable.py` contrôle le livrable. Pour un client sans Python, un installateur
+  Windows (`installateur/`, Python embarqué) produit `sentiment-app-1.0.0-setup.exe` (58 Mo), publié
+  avec la roue dans la [release `v1.0.0`](https://github.com/Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3/releases/tag/v1.0.0),
+  avec les empreintes SHA-256.
 - **Docker.** Une image de l'API en deux étapes, sous un utilisateur non root, avec un `HEALTHCHECK` :
 
   | Version de l'image | Taille | Reconstruction après une modification du code |
@@ -218,7 +224,9 @@ réentraînement ne la touche pas. Elle traite aussi un fichier CSV entier et co
   | v2 | 557 Mo | 2,1 s, grâce à l'ordre des couches |
 
   La pile Compose (`api` et `ui`, MLflow en profil facultatif) passe le test de réception
-  **9/9** sur GitHub Actions, et les tests de conformité donnent **25 passed**.
+  **9/9** sur GitHub Actions, et les tests de conformité donnent **25 passed**. En bonus,
+  `Dockerfile.autonome` embarque le modèle : l'image démarre `healthy` sans aucun volume et répond
+  `negatif` (0,6531) à l'avis négatif du test.
 
 ## 6. Ce qui a échoué
 
@@ -237,11 +245,18 @@ réentraînement ne la touche pas. Elle traite aussi un fichier CSV entier et co
    poste, inscrit dans `.dvc/config` : corrigé avec `MSYS_NO_PATHCONV=1`. Le `.gitignore` du kit
    ignorait aussi `metrics.json`, et `dvc exp show` affichait `!` au lieu de la référence : corrigé
    par `models/*` et `!models/metrics.json`. Enfin, `mlflow run` réécrivait les sorties sans passer
-   par DVC, ce que `dvc status` a signalé.
+   par DVC, ce que `dvc status` a signalé. Le 06/12, en vérifiant la remise, nous avons trouvé que
+   `dvc.lock` était périmé : la correction Ruff de `src/prepare.py` avait changé son empreinte après le
+   dernier `dvc repro`. Sur un clone neuf, `dvc repro` aurait relancé `prepare`. Nous avons committé le
+   `dvc.lock` à jour, et `dvc repro` répond de nouveau « up to date ».
 6. **Docker.** Le modèle à trois classes du TP5 répondait « neutre » à l'avis positif du test de
    réception. Nous servons donc un modèle positif/négatif, issu du même pipeline (F1 0,911). Puis
    le disque s'est rempli pendant les constructions et Docker Desktop a cessé de répondre : la
-   réception complète (9/9) a été faite sur un moteur Linux dans GitHub Actions.
+   réception complète (9/9) a été faite sur un moteur Linux dans GitHub Actions. Pour l'image
+   autonome, la première tentative (`COPY models/model.joblib`) a échoué sur `"/models/model.joblib":
+   not found` : notre `.dockerignore` exclut `models/`. Le modèle passe désormais par un second
+   contexte de construction (`--build-context modele=./models`), sans retirer `models/` du
+   `.dockerignore`.
 7. **Notre propre compte rendu.** La version d'octobre citait le F1 d'Allociné (0,9205) comme celui
    de `metrics.json`, et un tableau de seuil calculé avec l'ancien modèle (22 avis à relire à 0,60).
    En relançant les scripts pour cette version, nous avons constaté l'écart et corrigé les deux.

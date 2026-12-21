@@ -23,6 +23,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from api import v1
 from api.model import Prediction, SentimentClassifier, load_model
+from api.rag_router import router as rag_router
 from api.schemas import HealthResponse, PredictRequest, PredictResponse
 from api.securite import charger_cles
 
@@ -40,7 +41,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         logger.warning("Aucune clé dans API_KEYS : les routes /v1 protégées répondront 401")
     app.state.classifier = load_model()
     logger.info("Modèle chargé : %s ; %d clé(s) d'API", app.state.classifier.model_name, nb_cles)
+    app.state.rag = None
+    if os.getenv("RAG_ENABLED") == "1":
+        from rag.generate import RagPipeline
+
+        app.state.rag = RagPipeline()
     yield
+    app.state.rag = None
     logger.info("Arrêt de l'API")
 
 
@@ -63,6 +70,7 @@ app.add_middleware(
     allow_headers=["Content-Type", "X-API-Key"],
 )
 app.include_router(v1.router)
+app.include_router(rag_router)
 
 # ---------------------------------------------------------------- erreurs
 CODES = {400: "REQUETE_INVALIDE", 401: "NON_AUTHENTIFIE", 403: "ACCES_REFUSE", 404: "INTROUVABLE",

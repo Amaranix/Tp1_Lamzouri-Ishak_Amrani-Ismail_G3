@@ -21,7 +21,23 @@ jobs:
       - name: mypy
         run: . .venv/bin/activate && mypy api
       - name: Tests et couverture
-        run: . .venv/bin/activate && pytest -q --cov=api --cov-report=term-missing --cov-fail-under=95
+        run: . .venv/bin/activate && pytest -q --ignore=tests/test_rag.py --cov=api --cov-report=term-missing --cov-fail-under=95
+  rag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Dépendances RAG
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-rag.txt fastapi pytest
+      - name: Télécharger le modèle d'embedding
+        run: python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('ibm-granite/granite-embedding-107m-multilingual')"
+      - name: Tests du TP7 avec génération simulée
+        env:
+          HF_HUB_OFFLINE: "1"
+        run: python -m pytest -q tests/test_rag.py
   client-web:                         # TP 2 : la logique du client web, testée sans navigateur
     runs-on: ubuntu-latest
     steps:

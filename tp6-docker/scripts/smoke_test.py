@@ -11,6 +11,7 @@ N'utilise que la bibliothèque standard : fonctionne sous Windows, Linux et macO
 """
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -88,8 +89,8 @@ def main() -> int:
         print("Fichier .env absent : créé à partir de .env.example")
 
     env = lire_env()
-    api = f"http://localhost:{env.get('API_PORT', '8000')}"
-    ui = f"http://localhost:{env.get('UI_PORT', '8501')}"
+    api = f"http://localhost:{os.getenv('API_PORT', env.get('API_PORT', '8000'))}"
+    ui = f"http://localhost:{os.getenv('UI_PORT', env.get('UI_PORT', '8501'))}"
 
     cmd = ["compose", "up", "-d", "--wait", "--wait-timeout", str(args.timeout)]
     if not args.no_build:
@@ -126,7 +127,8 @@ def main() -> int:
     verifier("l'API ne tourne pas en root", uid.returncode == 0 and uid.stdout.strip() not in ("", "0"),
              f"uid {uid.stdout.strip()}")
     contenu = docker("compose", "exec", "-T", "api", "ls", "-a", "/app")
-    verifier("aucun .env dans l'image", contenu.returncode == 0 and ".env" not in contenu.stdout.split())
+    verifier("aucun .env ni .venv dans l'image",
+             contenu.returncode == 0 and {".env", ".venv"}.isdisjoint(contenu.stdout.split()))
 
     reussi = all(RESULTATS)
     if not reussi:

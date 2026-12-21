@@ -8,7 +8,7 @@ services:
     image: sentiment-api:tp6
     env_file: .env
     environment:
-      MODEL_PATH: /models/model.joblib
+      MODEL_PATH: ${MODEL_PATH:-/models/model.joblib}
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:

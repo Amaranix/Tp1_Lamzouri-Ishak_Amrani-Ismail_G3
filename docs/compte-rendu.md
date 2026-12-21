@@ -1,4 +1,4 @@
-# Compte rendu final : sentiment-app, de la fiche de cadrage au conteneur
+# Compte rendu final : sentiment-app, de la fiche de cadrage au RAG local
 
 | | |
 | --- | --- |
@@ -6,17 +6,17 @@
 | **Enseignant** | A. Larhlimi |
 | **Binôme (groupe 3, IAD)** | **Lamzouri Ishak** ([@inazuma2004](https://github.com/inazuma2004)) · **Amrani Ismail** ([@Amaranix](https://github.com/Amaranix)) |
 | **Dépôt** | [Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3](https://github.com/Amaranix/Tp1_Lamzouri-Ishak_Amrani-Ismail_G3) |
-| **Version remise** | étiquette `compte-rendu-final`, 06/12/2026 |
-| **Périmètre** | tous les TP du module, du cadrage (TP1) au déploiement Docker Compose (30/11/2026) |
+| **Version remise** | étiquette `compte-rendu-final`, 21/12/2026 |
+| **Périmètre** | tous les TP du module, du cadrage (TP1) au déploiement Docker Compose (30/11/2026) et à l'assistant RAG local (TP7, 07/12/2026) |
 
 La première version de ce document (TP1 à TP3, étiquette `compte-rendu`, 12/10/2026) reste
 consultable dans l'historique. Celle-ci la remplace : elle couvre tout le projet et corrige deux
-chiffres qui ne correspondaient plus au modèle versionné (voir la section 6, point 7).
+chiffres qui ne correspondaient plus au modèle versionné (voir la section 7, point 7).
 
 **Les séances, dans l'ordre.** TP1 cadrage · TP2 modèle · TP3 API · TP4 tests et seuil
 d'abstention · TP5 interface Streamlit · TP6 paquet installable · TP MLflow et DVC (dossier
-[`tp5-mlflow-dvc/`](../tp5-mlflow-dvc/)) · TP Docker Compose (dossier [`tp6-docker/`](../tp6-docker/)).
-Les deux derniers portent les numéros 5 et 6 du manuel de cours, d'où les noms de dossiers.
+[`tp5-mlflow-dvc/`](../tp5-mlflow-dvc/)) · TP Docker Compose (dossier [`tp6-docker/`](../tp6-docker/)) ·
+TP7 assistant RAG local (dossiers `rag/` et `llm/`). Le TP MLflow et le TP Docker portent les numéros 5 et 6 du manuel de cours, d'où les noms de dossiers.
 
 ---
 
@@ -52,11 +52,12 @@ TP3, testé au TP4, affiché au TP5 et empaqueté au TP6.
 ```text
 sentiment-app/
 ├── src/               # TP2 : make_demo, train, evaluate ; TP4 : courbe_seuil, bilan_jeu_or
-├── api/               # TP3 : FastAPI, /health et /predict ; contrat /v1 protégé par clé
-├── tests/             # TP1 à TP6 : 120 tests (environnement, modèle, API, limites, paquet)
+├── api/               # TP3 : FastAPI, /health et /predict ; contrat /v1 protégé par clé ; TP7 : /v1/rag
+├── rag/, llm/         # TP7 : découpage, index ChromaDB, recherche, génération JSON validée, client Ollama
+├── tests/             # TP1 à TP7 : 147 tests (environnement, modèle, API, limites, paquet, RAG)
 ├── ui/                # TP5 : interface Streamlit, client HTTP séparé de l'affichage
 ├── sentiment_app/     # TP6 : paquet installable, commande « sentiment »
-├── data/              # jeux d'essai versionnés : jeu d'or, avis d'exemple, échantillon
+├── data/              # jeux d'essai versionnés : jeu d'or, avis d'exemple, échantillon ; corpus et questions du TP7
 ├── models/            # metrics.json versionné ; sentiment.joblib ignoré par Git
 ├── docs/              # fiches de cadrage, bilans par semaine, journal, ce compte rendu
 ├── tp5-mlflow-dvc/    # TP MLflow et DVC : suivi des essais, registre, pipeline reproductible
@@ -224,11 +225,44 @@ réentraînement ne la touche pas. Elle traite aussi un fichier CSV entier et co
   | v2 | 557 Mo | 2,1 s, grâce à l'ordre des couches |
 
   La pile Compose (`api` et `ui`, MLflow en profil facultatif) passe le test de réception
-  **9/9** sur GitHub Actions, et les tests de conformité donnent **25 passed**. En bonus,
+  **9/9** sur GitHub Actions, puis sous Windows avec Docker Desktop (07/12, revérifié le 21/12), et
+  les tests de conformité donnent **25 passed**. `MODEL_PATH` se règle désormais par l'environnement
+  ou par `.env`, et le test de réception vérifie aussi qu'aucun `.venv` n'est copié dans l'image. En bonus,
   `Dockerfile.autonome` embarque le modèle : l'image démarre `healthy` sans aucun volume et répond
   `negatif` (0,6531) à l'avis négatif du test.
 
-## 6. Ce qui a échoué
+## 6. L'assistant RAG local (TP7)
+
+Le TP7 ajoute à l'application un assistant qui répond aux questions sur le cours à partir de ses
+propres documents, sans rien envoyer hors de la machine. Le corpus (`data/corpus/`, énoncés des TP
+et supports du cours) est découpé en **246 passages** de 150 mots, vectorisés par le modèle
+multilingue Granite (dimension 384) et rangés dans ChromaDB. Une question suit le chemin suivant :
+
+1. **Recherche** des 4 passages les plus proches ; sous un score de **0,59**, le modèle de langue
+   n'est pas appelé et l'assistant s'abstient.
+2. **Génération** par `qwen2.5:3b` via Ollama, sur la boucle locale, au format JSON imposé.
+3. **Validation** par Pydantic : une sortie invalide est relancée une fois, puis l'assistant
+   s'abstient. Chaque citation doit figurer mot pour mot dans un passage retrouvé, sinon elle est
+   rejetée ; une demande de note individuelle est refusée avant toute génération.
+
+Les routes `POST /v1/rag/ask`, `GET /v1/rag/stats` et `POST /v1/rag/ingest` s'ajoutent à l'API
+(activées par `RAG_ENABLED=1`). Mesures du 21/12/2026 sur le code final (`python -m rag.eval`) ;
+le détail des essais est dans le [rapport du TP7](RAPPORT_TP7.md) :
+
+| Mesure (15 questions : 10 du cours, 5 hors corpus) | Résultat |
+| --- | --- |
+| Rappel@4 de la recherche sur les questions du cours | **1,00** |
+| Abstention sur les questions hors corpus (Qwen 2.5 3B) | **1,00** (5 sur 5) |
+| Citations exactes (Qwen 2.5 3B) | 0,30 (3 sur 10) |
+| Appels au modèle de langue | 14 sur 15 : la demande de note est refusée sans appel |
+| Document piégé (consigne cachée en commentaire HTML) | 0 réponse détournée sur 6 essais |
+| Tests RAG et intégration API | 22 réussis, avec un LLM simulé et le vrai index |
+
+Le point faible est la génération : avec `llama3.2:1b`, aucune citation n'était valide. Le passage à
+Qwen et le contrôle des citations rendent l'assistant prudent plutôt que juste : il préfère
+s'abstenir que répondre sans source vérifiable.
+
+## 7. Ce qui a échoué
 
 1. **Python 3.13 et des roues absentes (TP1).** `pyarrow` et `shap`, figés dans l'ancien fichier
    de verrouillage, n'avaient pas de roue pour Python 3.13 sous Windows : l'installation partait en
@@ -256,12 +290,18 @@ réentraînement ne la touche pas. Elle traite aussi un fichier CSV entier et co
    autonome, la première tentative (`COPY models/model.joblib`) a échoué sur `"/models/model.joblib":
    not found` : notre `.dockerignore` exclut `models/`. Le modèle passe désormais par un second
    contexte de construction (`--build-context modele=./models`), sans retirer `models/` du
-   `.dockerignore`.
+   `.dockerignore`. Sous Windows (07/12), l'image Streamlit locale a refusé de démarrer
+   (`unable to find user appuser`) : la reconstruction depuis les Dockerfiles du dépôt l'a corrigé.
+8. **RAG (TP7).** Le premier modèle (`llama3.2:1b`) n'a produit aucune citation valide, et le mode
+   JSON simple renvoyait le schéma au lieu de la réponse : le schéma passe désormais par le paramètre
+   de format d'Ollama. Qwen a d'abord donné une confiance de 100 et cité des titres : la consigne et la
+   validation l'interdisent maintenant. Enfin, avec `RAG_ENABLED=1` dans le `.env` local, les tests de
+   l'API chargeaient le modèle d'embedding : `tests/conftest.py` désactive le RAG avant toute fixture.
 7. **Notre propre compte rendu.** La version d'octobre citait le F1 d'Allociné (0,9205) comme celui
    de `metrics.json`, et un tableau de seuil calculé avec l'ancien modèle (22 avis à relire à 0,60).
    En relançant les scripts pour cette version, nous avons constaté l'écart et corrigé les deux.
 
-## 7. Ce que nous ferions autrement
+## 8. Ce que nous ferions autrement
 
 - **Fixer le jeu de validation dès le TP2.** Le seuil, comme le choix des n-grammes, a été réglé sur
   le jeu qui sert aussi à mesurer. Nous séparerions entraînement, validation et test dès le départ.
@@ -272,15 +312,15 @@ réentraînement ne la touche pas. Elle traite aussi un fichier CSV entier et co
   comparé au TF-IDF sur la même validation, une surveillance de la dérive du vocabulaire, et un
   hébergement de l'image par la CI.
 
-## 8. Répartition du travail
+## 9. Répartition du travail
 
 | Membre | Contributions principales |
 | --- | --- |
 | **Lamzouri Ishak** (@inazuma2004) | Dépôt et CI, fiches des cas 1 et 2, entraînement et évaluation (TP2), API (TP3), tests aux limites et seuil (TP4), client Streamlit (TP5), paquet `sentiment_app` (TP6). Exécution du TP MLflow et DVC et du TP Docker sur son poste ; rédaction de ce compte rendu. |
-| **Amrani Ismail** (@Amaranix) | Fiche du cas 3, essais de l'API (T15 à T20), tests d'intégration et couverture (TP4), évaluation du lot d'avis (TP5), compatibilité et tests du paquet (TP6). Recette de chaque TP sur son propre poste ; relecture et fusion des pull requests. Commits Compose et rapport du TP Docker. |
+| **Amrani Ismail** (@Amaranix) | Fiche du cas 3, essais de l'API (T15 à T20), tests d'intégration et couverture (TP4), évaluation du lot d'avis (TP5), compatibilité et tests du paquet (TP6). Recette de chaque TP sur son propre poste ; relecture et fusion des pull requests. Commits Compose et rapport du TP Docker ; revalidation Docker sous Windows ; TP7 (assistant RAG local) et son rapport. |
 
 Les deux membres ont commité à chaque TP ; le détail, contrôle par contrôle, est dans
-[`docs/journal-tp1-tp6.md`](journal-tp1-tp6.md).
+[`docs/journal-tp1-tp6.md`](journal-tp1-tp6.md) ; le TP7 dans [`docs/RAPPORT_TP7.md`](RAPPORT_TP7.md).
 
 ## Reproduire les chiffres
 
@@ -289,7 +329,8 @@ python src/make_demo.py && python src/train.py   # models/sentiment.joblib et me
 python src/evaluate.py                           # F1 0,879, matrice, 7 erreurs
 python src/courbe_seuil.py                       # tableau de la section 5
 python src/bilan_jeu_or.py                       # 11 justes, 8 abstentions, 1 erreur
-python -m pytest -q                              # 120 passed, 2 skipped, 1 xfailed
+python -m pytest -q                              # 147 passed, 1 skipped, 1 xfailed
+python -m rag.ingest && python -m rag.eval        # TP7 : index de 246 passages, puis les 15 questions
 python scripts/figures_compte_rendu.py           # les deux figures de docs/images/
 ```
 
@@ -297,4 +338,5 @@ python scripts/figures_compte_rendu.py           # les deux figures de docs/imag
 
 Nous avons utilisé des assistants d'IA (Antigravity pour la version d'octobre, Claude Code pour
 celle-ci) pour structurer le texte et écrire le script des figures. Chaque chiffre a été relevé par
-nos soins en relançant les scripts ci-dessus sur le modèle versionné, le 06/12/2026.
+nos soins en relançant les scripts ci-dessus sur le modèle versionné, le 06/12/2026, puis le
+21/12/2026 pour les tests, Docker et le TP7.

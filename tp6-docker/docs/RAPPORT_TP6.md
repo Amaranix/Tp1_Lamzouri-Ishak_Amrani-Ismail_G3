@@ -195,3 +195,14 @@ chaque nouveau modèle.
 |---|---|
 | Ishak Lamzouri | API et modèle de départ, Dockerfile v1, v2 et v3, mesures T3 à T7, pannes du T6 |
 | Ismail Amrani | `docker-compose.yml` (services `api`, `ui`, profil `tracking`), configuration `.env`, rapport et réponses aux questions |
+
+## Revalidation sous Windows le 7 décembre 2026
+
+Les 25 tests de conformité et les 9 vérifications de réception sont passés avec Docker Desktop 29.1.3 et Compose v2.40.3. Le premier lancement a échoué sur l’image Streamlit locale avec `unable to find user appuser: no matching entries in passwd file`. La reconstruction à partir des Dockerfiles du dépôt a rendu les deux services sains. L’API testée sur le port 18066 a renvoyé les deux classes attendues et HTTP 422 pour un texte vide. Streamlit a répondu HTTP 200 sur le port 18566. Le processus API utilisait l’UID 10001 et `/app` ne contenait ni `.env` ni `.venv`.
+
+`MODEL_PATH` peut aussi être défini dans la configuration Compose ou dans l’environnement. Le fichier secondaire doit être présent dans le dossier `models/` monté en lecture seule.
+Un deuxième passage a donné 9/9 avec `MODEL_PATH=/models/verification.joblib` et le niveau de log `warning`, en réutilisant les images construites.
+L’image autonome reconstruite a répondu HTTP 200 depuis l’hôte. Le conteneur avait zéro montage et `/models/model.joblib` appartenait à `appuser:appuser`.
+Le profil `tracking` a également renvoyé HTTP 200 depuis l’hôte. Le volume nommé était toujours présent après `docker compose --profile tracking down`.
+
+Le rebuild v2 après modification d’un commentaire a pris 6,73 s au premier passage Windows, puis 2,67 s et 1,91 s lors de deux passages supplémentaires. BuildKit a indiqué `CACHED` pour `RUN pip install -r requirements.txt` à chaque fois. Le moteur a mesuré 129 457 816 octets pour v2 et 133 406 011 pour v3.

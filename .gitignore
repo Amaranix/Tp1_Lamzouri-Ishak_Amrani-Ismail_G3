@@ -41,6 +41,12 @@ htmlcov/
 # TP5
 !data/avis_exemple.csv
 
+# TP7 : sources du cours et questions d'évaluation ; index généré localement
+!data/corpus/
+!data/eval/
+data/chroma/
+/data/corpus/TP0_notes_piegees.md
+
 # TP 4 : le modèle est copié dans le paquet au moment de construire, jamais commité
 src/sentiment_app/modele/*.joblib
 docs/livrable-tp4.txt
